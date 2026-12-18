@@ -28,6 +28,7 @@
     "ru": "Русский",
     "en": "English"
   },
+  "date_format": "%m/%d/%Y %H:%M",
   "greetings": {
     "new_year": [
       "✨ Happy New Year! May it bring you joy, warmth, and many wonderful moments!",

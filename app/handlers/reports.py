@@ -65,8 +65,10 @@ def register_report_handlers(context: HandlerContext) -> None:
             return
         fund = report_data.fundraiser
         people_count = await context.chat_people_count(event)
+        date_format = context.text(chat, "date_format")
         users = "\n".join(
-            f"- {user_display_name(chat, paid_user)}" for paid_user in report_data.paid_users
+            f"- {user_display_name(chat, paid_user)} ({paid_at.strftime(date_format)})"
+            for paid_user, paid_at in report_data.paid_entries
         )
         await context.reply(
             event,

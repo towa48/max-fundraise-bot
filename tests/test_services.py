@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 import pytest
@@ -191,6 +191,21 @@ def test_fundraiser_report_contains_paid_users_and_total():
     assert report.paid_count == 1
     assert report.total_kopecks == 150_000
     assert [user.name for user in report.paid_users] == ["Борис"]
+
+
+def test_fundraiser_report_contains_payment_dates():
+    creator = User.create(id=1, name="Анна")
+    payer = User.create(id=2, name="Борис")
+    chat = get_or_create_chat(100, "Чат")
+    fund = create_fundraiser(chat, creator, "Подарок", 150_000)
+    set_payment(payer, fund)
+    paid_at = datetime(2026, 12, 18, 7, 30, tzinfo=UTC)
+    Payment.update(paid_at=paid_at).where(Payment.user == payer).execute()
+
+    report = fundraiser_report(chat, fund.number)
+
+    assert report.paid_entries == [(payer, paid_at)]
+    assert paid_at.strftime(translate(chat, "date_format")) == "18.12.2026 07:30"
 
 
 def test_restore_fundraiser_keeps_existing_payments():

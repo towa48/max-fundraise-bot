@@ -25,6 +25,7 @@ class FundraiserReport:
     paid_count: int
     total_kopecks: int
     paid_users: list[User]
+    paid_entries: list[tuple[User, datetime]]
 
 
 def get_or_create_user(user_id: int, name: str) -> User:
@@ -231,6 +232,7 @@ def fundraiser_report(chat: Chat, number: int) -> FundraiserReport:
         paid_count=len(payments),
         total_kopecks=sum(payment.amount_kopecks for payment in payments),
         paid_users=[payment.user for payment in payments],
+        paid_entries=[(payment.user, payment.paid_at) for payment in payments],
     )
 
 

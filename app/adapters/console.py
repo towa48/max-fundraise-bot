@@ -52,7 +52,10 @@ def _active_report(chat: Chat) -> str:
 def _format_report(chat: Chat, fundraiser_id: int) -> str:
     report = fundraiser_report(chat, fundraiser_id)
     people_count = User.select().count()
-    users = "\n".join(f"- {user_display_name(chat, user)}" for user in report.paid_users)
+    users = "\n".join(
+        f"- {user_display_name(chat, user)} ({paid_at.strftime(translate(chat, 'date_format'))})"
+        for user, paid_at in report.paid_entries
+    )
     return translate(
         chat,
         "report_one",
