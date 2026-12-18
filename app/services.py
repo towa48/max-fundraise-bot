@@ -225,7 +225,7 @@ def fundraiser_report(chat: Chat, number: int) -> FundraiserReport:
         Payment.select(Payment, User)
         .join(User)
         .where(Payment.fundraiser == fundraiser)
-        .order_by(Payment.paid_at)
+        .order_by(Payment.paid_at, Payment.id)
     )
     return FundraiserReport(
         fundraiser=fundraiser,

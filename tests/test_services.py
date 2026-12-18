@@ -196,16 +196,23 @@ def test_fundraiser_report_contains_paid_users_and_total():
 def test_fundraiser_report_contains_payment_dates():
     creator = User.create(id=1, name="Анна")
     payer = User.create(id=2, name="Борис")
+    other_payer = User.create(id=3, name="Вера")
     chat = get_or_create_chat(100, "Чат")
     fund = create_fundraiser(chat, creator, "Подарок", 150_000)
     set_payment(payer, fund)
-    paid_at = datetime(2026, 12, 18, 7, 30, tzinfo=UTC)
-    Payment.update(paid_at=paid_at).where(Payment.user == payer).execute()
+    set_payment(other_payer, fund)
+    first_paid_at = datetime(2026, 12, 18, 7, 30, tzinfo=UTC)
+    second_paid_at = datetime(2026, 12, 18, 8, 45, tzinfo=UTC)
+    Payment.update(paid_at=second_paid_at).where(Payment.user == payer).execute()
+    Payment.update(paid_at=first_paid_at).where(Payment.user == other_payer).execute()
 
     report = fundraiser_report(chat, fund.number)
 
-    assert report.paid_entries == [(payer, paid_at)]
-    assert paid_at.strftime(translate(chat, "date_format")) == "18.12.2026 07:30"
+    assert report.paid_entries == [
+        (other_payer, first_paid_at),
+        (payer, second_paid_at),
+    ]
+    assert first_paid_at.strftime(translate(chat, "date_format")) == "18.12.2026 07:30"
 
 
 def test_restore_fundraiser_keeps_existing_payments():
