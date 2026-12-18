@@ -5,6 +5,7 @@ from ..database import Chat, Fundraiser, User
 from ..locales import error_text, translate
 from ..services import (
     active_fundraisers,
+    appoint_chat_admin,
     archived_fundraisers,
     close_fundraiser,
     create_fundraiser,
@@ -84,6 +85,13 @@ def run(settings: Settings) -> None:
             argument = arguments[0] if arguments else ""
             if command == "/помощь":
                 print(translate(chat, "help"))
+            elif command == "/старт":
+                _, created = appoint_chat_admin(chat, user)
+                print(
+                    translate(chat, "admin_assigned")
+                    if created
+                    else translate(chat, "admin_already_assigned", group="errors")
+                )
             elif command == "/имя":
                 chat_user_name = set_user_name(chat, user, argument)
                 print(
@@ -108,15 +116,13 @@ def run(settings: Settings) -> None:
                 ]
                 print("\n".join(items) if items else translate(chat, "fundraisers_empty"))
             elif command == "/оплатил":
-                paid = set_payment(
-                    user,
-                    Fundraiser.get(
-                        Fundraiser.chat == chat,
-                        Fundraiser.number == int(argument),
-                    ),
+                fundraiser = Fundraiser.get(
+                    Fundraiser.chat == chat,
+                    Fundraiser.number == int(argument),
                 )
+                paid = set_payment(user, fundraiser)
                 print(
-                    translate(chat, "payment_marked")
+                    translate(chat, "payment_marked", title=fundraiser.title)
                     if paid
                     else translate(chat, "payment_unmarked")
                 )
@@ -128,6 +134,7 @@ def run(settings: Settings) -> None:
                 fund = create_fundraiser(
                     chat, user, title, amount_kopecks, description[0] if description else ""
                 )
+                description_text = f"\n{fund.description}" if fund.description else ""
                 print(
                     translate(
                         chat,
@@ -135,7 +142,7 @@ def run(settings: Settings) -> None:
                         number=fund.number,
                         title=fund.title,
                         amount=_rubles(fund.target_kopecks),
-                        description="",
+                        description=description_text,
                     )
                 )
             elif command == "/отчет":

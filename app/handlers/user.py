@@ -105,5 +105,7 @@ def register_user_handlers(context: HandlerContext) -> None:
             return
         await context.reply(
             event,
-            context.text(chat, "payment_marked" if paid else "payment_unmarked"),
+            context.text(chat, "payment_marked", title=fundraiser.title)
+            if paid
+            else context.text(chat, "payment_unmarked"),
         )
