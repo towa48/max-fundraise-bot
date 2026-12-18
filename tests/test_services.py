@@ -4,6 +4,7 @@ import pytest
 
 from app.database import ChatAdmin, Fundraiser, Payment, User, database, initialize_database
 from app.locales import translate
+from app.scheduler import MOSCOW_TIMEZONE, create_scheduler
 from app.services import (
     appoint_chat_admin,
     appoint_treasurer,
@@ -100,6 +101,19 @@ def test_user_payments_excludes_closed_fundraisers():
     payments = user_payments(user, chat)
 
     assert [fundraiser.number for fundraiser, _ in payments] == [active.number]
+
+
+def test_new_year_scheduler_configuration():
+    scheduler = create_scheduler(object())
+    job = scheduler.get_job("new-year-greeting")
+
+    assert job is not None
+    fields = {field.name: str(field) for field in job.trigger.fields}
+    assert fields["month"] == "1"
+    assert fields["day"] == "1"
+    assert fields["hour"] == "0"
+    assert fields["minute"] == "0"
+    assert str(job.trigger.timezone) == str(MOSCOW_TIMEZONE)
 
 
 def test_delete_fundraiser_removes_fundraiser_and_payments():

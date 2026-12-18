@@ -2,6 +2,7 @@ from maxapi import Bot, Dispatcher
 
 from ..config import Settings
 from ..handlers.commands import register_handlers
+from ..scheduler import create_scheduler
 
 
 async def run(settings: Settings) -> None:
@@ -10,4 +11,9 @@ async def run(settings: Settings) -> None:
     bot = Bot(settings.max_bot_token)
     dispatcher = Dispatcher()
     register_handlers(dispatcher, settings)
-    await dispatcher.start_polling(bot)
+    scheduler = create_scheduler(bot)
+    scheduler.start()
+    try:
+        await dispatcher.start_polling(bot)
+    finally:
+        scheduler.shutdown(wait=False)

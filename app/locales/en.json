@@ -58,6 +58,7 @@
   "delete_cancel_button": "Cancel",
   "delete_cancelled": "Deletion cancelled.",
   "deleted": "✅ Fundraiser #{number} deleted.",
+  "new_year": "🎉 Happy New Year! Wishing you happiness, health, and fulfilled dreams!",
   "admin_assigned": "✅ You are now the administrator of this chat.",
   "language_changed": "Chat language changed to English.",
   "console_started": "Development console mode. Enter /помощь or /выход.",
