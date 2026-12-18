@@ -9,4 +9,3 @@ class User(BaseEntity):
     id = IntegerField(primary_key=True)
     name = CharField()
     created_at = DateTimeField(default=lambda: datetime.now(UTC))
-

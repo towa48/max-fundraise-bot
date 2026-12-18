@@ -14,4 +14,3 @@ async def run() -> None:
     from .adapters.max import run
 
     await run(settings)
-

@@ -53,9 +53,7 @@ def _format_report(chat: Chat, fundraiser_id: int) -> str:
     if not report.fundraiser.is_active:
         return ""
     people_count = User.select().count()
-    users = "\n".join(
-        f"- {user_display_name(chat, user)}" for user in report.paid_users
-    )
+    users = "\n".join(f"- {user_display_name(chat, user)}" for user in report.paid_users)
     return translate(
         chat,
         "report_one",
@@ -110,11 +108,7 @@ def run(settings: Settings) -> None:
                     )
                     for fund, paid in user_payments(user, chat)
                 ]
-                print(
-                    "\n".join(items)
-                    if items
-                    else translate(chat, "fundraisers_empty")
-                )
+                print("\n".join(items) if items else translate(chat, "fundraisers_empty"))
             elif command == "/оплатил":
                 paid = set_payment(
                     user,
@@ -147,11 +141,7 @@ def run(settings: Settings) -> None:
                     )
                 )
             elif command == "/отчет":
-                print(
-                    _active_report(chat)
-                    if not argument
-                    else _format_report(chat, int(argument))
-                )
+                print(_active_report(chat) if not argument else _format_report(chat, int(argument)))
             elif command == "/закрыть":
                 fund = close_fundraiser(chat, int(argument))
                 print(translate(chat, "closed", number=fund.number))

@@ -31,7 +31,4 @@ def register_admin_handlers(context: HandlerContext) -> None:
             )
             return
         assign_treasurer(chat, treasurer)
-        await context.reply(
-            event, context.text(chat, "treasurer_assigned", name=treasurer.name)
-        )
-
+        await context.reply(event, context.text(chat, "treasurer_assigned", name=treasurer.name))

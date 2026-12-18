@@ -45,17 +45,13 @@ def register_language_handlers(context: HandlerContext) -> None:
         user_id = event.callback.user.user_id
         user = get_or_create_user(user_id, event.callback.user.name or str(user_id))
         if user.id not in context.settings.administrator_ids:
-            await event.answer(
-                notification=translate(chat, "admin_only", group="errors")
-            )
+            await event.answer(notification=translate(chat, "admin_only", group="errors"))
             return
         payload = event.callback.payload or ""
         language = payload.removeprefix("language:")
         if language not in SUPPORTED_LANGUAGES:
             await event.answer(
-                notification=translate(
-                    chat, "language_unsupported", group="validate"
-                )
+                notification=translate(chat, "language_unsupported", group="validate")
             )
             return
         chat.language = language

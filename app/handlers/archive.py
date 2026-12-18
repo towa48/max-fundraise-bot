@@ -34,9 +34,7 @@ def register_archive_handlers(context: HandlerContext) -> None:
                 ),
             )
             return
-        await context.reply(
-            event, context.text(chat, "closed", number=fundraiser.number)
-        )
+        await context.reply(event, context.text(chat, "closed", number=fundraiser.number))
 
     @context.dispatcher.message_created(Command("архив"))
     async def archive(event: MessageCreated) -> None:
@@ -90,4 +88,3 @@ def register_archive_handlers(context: HandlerContext) -> None:
             event,
             context.text(chat, "restored", number=fundraiser.number),
         )
-

@@ -89,9 +89,7 @@ def register_user_handlers(context: HandlerContext) -> None:
         user = get_or_create_user(user_id, name)
         try:
             fundraiser_id = int(event.message.body.text.split(maxsplit=1)[1])
-            fundraiser = Fundraiser.get(
-                Fundraiser.chat == chat, Fundraiser.number == fundraiser_id
-            )
+            fundraiser = Fundraiser.get(Fundraiser.chat == chat, Fundraiser.number == fundraiser_id)
             paid = set_payment(user, fundraiser)
         except (IndexError, ValueError, Fundraiser.DoesNotExist) as error:
             await context.reply(
@@ -109,4 +107,3 @@ def register_user_handlers(context: HandlerContext) -> None:
             event,
             context.text(chat, "payment_marked" if paid else "payment_unmarked"),
         )
-

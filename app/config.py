@@ -14,4 +14,3 @@ class Settings(BaseSettings):
     @property
     def administrator_ids(self) -> set[int]:
         return {int(value.strip()) for value in self.admin_ids.split(",") if value.strip()}
-

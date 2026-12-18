@@ -93,8 +93,7 @@ def register_report_handlers(context: HandlerContext) -> None:
             return
         people_count = await context.chat_people_count(event)
         users = "\n".join(
-            f"- {user_display_name(chat, paid_user)}"
-            for paid_user in report_data.paid_users
+            f"- {user_display_name(chat, paid_user)}" for paid_user in report_data.paid_users
         )
         await context.reply(
             event,
@@ -109,4 +108,3 @@ def register_report_handlers(context: HandlerContext) -> None:
                 users=users or context.text(chat, "participants_empty"),
             ),
         )
-

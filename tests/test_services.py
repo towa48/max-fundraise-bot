@@ -44,15 +44,12 @@ def test_chat_language_defaults_to_russian_and_is_independent():
 
     assert russian_chat.language == "ru"
     assert translate(russian_chat, "active_empty") == "Активных сборов пока нет."
-    assert translate(
-        russian_chat, "argument_required", group="validate"
-    ) == "укажите ID сбора"
-    assert translate(
-        english_chat, "admin_only", group="errors"
-    ) == "This command is available only to an administrator."
-    assert translate(english_chat, "active_empty") == (
-        "There are no active fundraisers."
+    assert translate(russian_chat, "argument_required", group="validate") == "укажите ID сбора"
+    assert (
+        translate(english_chat, "admin_only", group="errors")
+        == "This command is available only to an administrator."
     )
+    assert translate(english_chat, "active_empty") == ("There are no active fundraisers.")
 
 
 def test_user_display_name_is_custom_and_survives_real_name_updates():
@@ -141,4 +138,3 @@ def test_treasurer_is_scoped_to_chat():
 
     assert is_chat_treasurer(first_chat, user) is True
     assert is_chat_treasurer(second_chat, user) is False
-

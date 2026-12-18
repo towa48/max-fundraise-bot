@@ -1,2 +1,1 @@
 """MAX bot command handlers."""
-

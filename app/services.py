@@ -62,9 +62,11 @@ def user_display_name(chat: Chat, user: User) -> str:
 
 
 def is_chat_treasurer(chat: Chat, user: User) -> bool:
-    return ChatTreasurer.select().where(
-        ChatTreasurer.chat == chat, ChatTreasurer.user == user
-    ).exists()
+    return (
+        ChatTreasurer.select()
+        .where(ChatTreasurer.chat == chat, ChatTreasurer.user == user)
+        .exists()
+    )
 
 
 def appoint_treasurer(chat: Chat, user: User) -> ChatTreasurer:
@@ -137,9 +139,7 @@ def restore_fundraiser(chat: Chat, number: int) -> Fundraiser:
 
 def active_fundraisers(chat: Chat) -> list[FundraiserStats]:
     result = []
-    for fundraiser in Fundraiser.select().where(
-        Fundraiser.chat == chat, Fundraiser.is_active
-    ):
+    for fundraiser in Fundraiser.select().where(Fundraiser.chat == chat, Fundraiser.is_active):
         payments = Payment.select().where(Payment.fundraiser == fundraiser)
         result.append(
             FundraiserStats(
@@ -154,9 +154,7 @@ def active_fundraisers(chat: Chat) -> list[FundraiserStats]:
 def fundraiser_stats(chat: Chat) -> list[FundraiserStats]:
     result = []
     for fundraiser in (
-        Fundraiser.select()
-        .where(Fundraiser.chat == chat)
-        .order_by(Fundraiser.created_at.desc())
+        Fundraiser.select().where(Fundraiser.chat == chat).order_by(Fundraiser.created_at.desc())
     ):
         payments = Payment.select().where(Payment.fundraiser == fundraiser)
         result.append(
@@ -171,9 +169,7 @@ def fundraiser_stats(chat: Chat) -> list[FundraiserStats]:
 
 def archived_fundraisers(chat: Chat) -> list[FundraiserStats]:
     result = []
-    for fundraiser in Fundraiser.select().where(
-        Fundraiser.chat == chat, ~Fundraiser.is_active
-    ):
+    for fundraiser in Fundraiser.select().where(Fundraiser.chat == chat, ~Fundraiser.is_active):
         payments = Payment.select().where(Payment.fundraiser == fundraiser)
         result.append(
             FundraiserStats(
@@ -205,9 +201,7 @@ def user_payments(user: User, chat: Chat) -> list[tuple[Fundraiser, bool]]:
     return [
         (
             fundraiser,
-            Payment.select()
-            .where(Payment.user == user, Payment.fundraiser == fundraiser)
-            .exists(),
+            Payment.select().where(Payment.user == user, Payment.fundraiser == fundraiser).exists(),
         )
         for fundraiser in Fundraiser.select()
         .where(Fundraiser.chat == chat)

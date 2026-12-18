@@ -11,4 +11,3 @@ async def run(settings: Settings) -> None:
     dispatcher = Dispatcher()
     register_handlers(dispatcher, settings)
     await dispatcher.start_polling(bot)
-

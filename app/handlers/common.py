@@ -24,10 +24,7 @@ class HandlerContext:
         return f"{kopecks / 100:.2f} ₽"
 
     def is_manager(self, chat: Chat, user: User) -> bool:
-        return (
-            is_chat_treasurer(chat, user)
-            or user.id in self.settings.administrator_ids
-        )
+        return is_chat_treasurer(chat, user) or user.id in self.settings.administrator_ids
 
     @staticmethod
     async def reply(event: MessageCreated, text: str) -> None:
@@ -68,4 +65,3 @@ class HandlerContext:
     async def chat(event: MessageCreated) -> Chat:
         chat = await event.bot.get_chat_by_id(event.chat_id)
         return get_or_create_chat(event.chat_id, chat.title or str(event.chat_id))
-

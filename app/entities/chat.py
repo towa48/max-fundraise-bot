@@ -10,4 +10,3 @@ class Chat(BaseEntity):
     title = CharField()
     language = CharField(default="ru")
     created_at = DateTimeField(default=lambda: datetime.now(UTC))
-

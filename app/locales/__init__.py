@@ -10,11 +10,7 @@ Locale = Mapping[str, str] | Mapping[str, Mapping[str, str]]
 TRANSLATIONS: Mapping[str, Locale] = {
     language: cast(
         Locale,
-        json.loads(
-            (Path(__file__).with_name(f"{language}.json")).read_text(
-                encoding="utf-8"
-            )
-        ),
+        json.loads((Path(__file__).with_name(f"{language}.json")).read_text(encoding="utf-8")),
     )
     for language in SUPPORTED_LANGUAGES
 }

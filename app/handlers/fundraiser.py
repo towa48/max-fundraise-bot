@@ -18,9 +18,7 @@ def register_fundraiser_handlers(context: HandlerContext) -> None:
         try:
             _, raw = event.message.body.text.split(maxsplit=1)
             title, amount, *description = [part.strip() for part in raw.split("|")]
-            amount_kopecks = int(
-                (Decimal(amount.replace(",", ".")) * 100).quantize(Decimal("1"))
-            )
+            amount_kopecks = int((Decimal(amount.replace(",", ".")) * 100).quantize(Decimal("1")))
             fundraiser = create_fundraiser(
                 chat, user, title, amount_kopecks, description[0] if description else ""
             )
@@ -39,4 +37,3 @@ def register_fundraiser_handlers(context: HandlerContext) -> None:
                 description=description,
             ),
         )
-

@@ -17,10 +17,7 @@ __all__ = [
 
 
 def _legacy_fundraiser_columns() -> set[str]:
-    return {
-        column.name
-        for column in database.get_columns(Fundraiser._meta.table_name)
-    }
+    return {column.name for column in database.get_columns(Fundraiser._meta.table_name)}
 
 
 def _add_fundraiser_chat_columns(columns: set[str]) -> None:
@@ -36,9 +33,7 @@ def _migrate_fundraisers_to_chat() -> None:
         messenger_id=0,
         defaults={"title": "Migrated chat"},
     )
-    for number, fundraiser in enumerate(
-        Fundraiser.select().order_by(Fundraiser.id), start=1
-    ):
+    for number, fundraiser in enumerate(Fundraiser.select().order_by(Fundraiser.id), start=1):
         Fundraiser.update(chat=migrated_chat, number=number).where(
             Fundraiser.id == fundraiser.id
         ).execute()
@@ -67,8 +62,7 @@ def _migrate_chat_language() -> None:
 
 def _create_indexes() -> None:
     database.execute_sql(
-        "CREATE UNIQUE INDEX IF NOT EXISTS fundraiser_chat_number "
-        "ON fundraiser (chat_id, number)"
+        "CREATE UNIQUE INDEX IF NOT EXISTS fundraiser_chat_number ON fundraiser (chat_id, number)"
     )
 
 
