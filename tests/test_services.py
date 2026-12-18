@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pytest
 
+from app.crypto import configure_encryption
 from app.database import ChatAdmin, Fundraiser, Payment, User, database, initialize_database
 from app.locales import translate
 from app.scheduler import (
@@ -33,6 +34,7 @@ from app.services import (
 
 @pytest.fixture(autouse=True)
 def db(tmp_path: Path):
+    configure_encryption("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=")
     initialize_database(tmp_path / "test.sqlite3")
     yield
     database.close()
@@ -76,6 +78,12 @@ def test_user_display_name_is_custom_and_survives_real_name_updates():
     assert user_display_name(other_chat, user) == "Имя во втором отчете"
     updated = get_or_create_user(1, "Новое реальное имя")
     assert updated.name == "Новое реальное имя"
+    stored_user_name = database.execute_sql("SELECT name FROM user WHERE id = 1").fetchone()[0]
+    stored_display_name = database.execute_sql(
+        "SELECT display_name FROM chatusername WHERE user_id = 1 AND chat_id = 1"
+    ).fetchone()[0]
+    assert stored_user_name.startswith("v1:")
+    assert stored_display_name.startswith("v1:")
     assert user_display_name(chat, updated) == "Имя в первом отчете"
 
 

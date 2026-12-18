@@ -67,10 +67,22 @@ uv --version
 
 ```powershell
 Copy-Item .env.example .env
-# Отредактируйте .env и укажите MAX_BOT_TOKEN и ADMIN_IDS
+# Отредактируйте .env и укажите MAX_BOT_TOKEN, ADMIN_IDS и ENCRYPTION_KEY
 uv sync
 uv run task run
 ```
+
+`ENCRYPTION_KEY` — секретный AES-256 ключ в URL-safe Base64. Сгенерируйте его
+криптографически случайным образом один раз и храните в `.env`:
+
+```powershell
+python -c "from app.crypto import generate_encryption_key; print(generate_encryption_key())"
+```
+
+Ключ должен оставаться неизменным: при его смене ранее сохранённые имена
+пользователей расшифровать будет невозможно. ID пользователей остаются открытыми,
+а имена пользователей и чат-зависимые имена участников хранятся в базе в виде
+AES-256-GCM шифротекста с новым 12-байтным nonce для каждого значения.
 
 Для запуска без MAX в консольном режиме задайте `APP_ENV=development`. Токен MAX
 в этом режиме не требуется:

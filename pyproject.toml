@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "apscheduler>=3.11.0",
+    "cryptography>=44.0.0",
     "maxapi>=0.1.5",
     "peewee>=3.17.9",
     "pydantic-settings>=2.7.1",

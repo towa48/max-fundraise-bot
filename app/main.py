@@ -1,7 +1,11 @@
 from .config import Settings
+from .crypto import configure_encryption
 from .database import initialize_database
 
 settings = Settings()
+if not settings.encryption_key:
+    raise ValueError("ENCRYPTION_KEY обязателен для запуска приложения.")
+configure_encryption(settings.encryption_key)
 initialize_database(settings.database_path)
 
 

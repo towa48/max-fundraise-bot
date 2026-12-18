@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from .crypto import migrate_legacy_values
 from .entities import (
     Chat,
     ChatAdmin,
@@ -112,4 +113,6 @@ def initialize_database(path: Path) -> None:
     database.create_tables(
         [Chat, User, Fundraiser, ChatAdmin, ChatTreasurer, ChatUserName, Payment]
     )
+    migrate_legacy_values(database, User._meta.table_name, "name")
+    migrate_legacy_values(database, ChatUserName._meta.table_name, "display_name")
     _create_indexes()
