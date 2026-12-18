@@ -12,6 +12,7 @@ from app.services import (
     get_or_create_chat,
     get_or_create_user,
     is_chat_treasurer,
+    remove_treasurer,
     restore_fundraiser,
     set_payment,
     set_user_name,
@@ -131,10 +132,19 @@ def test_fundraiser_numbers_are_scoped_to_chat():
 
 def test_treasurer_is_scoped_to_chat():
     user = User.create(id=1, name="Анна")
+    second_user = User.create(id=2, name="Борис")
     first_chat = get_or_create_chat(100, "Первый чат")
     second_chat = get_or_create_chat(200, "Второй чат")
 
     appoint_treasurer(first_chat, user)
+    appoint_treasurer(first_chat, second_user)
 
     assert is_chat_treasurer(first_chat, user) is True
+    assert is_chat_treasurer(first_chat, second_user) is True
     assert is_chat_treasurer(second_chat, user) is False
+
+    assert remove_treasurer(first_chat, user) is True
+    assert is_chat_treasurer(first_chat, user) is False
+    assert is_chat_treasurer(first_chat, second_user) is True
+    assert remove_treasurer(first_chat) is True
+    assert remove_treasurer(first_chat) is False

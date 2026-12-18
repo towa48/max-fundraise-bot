@@ -6,5 +6,8 @@ from .user import User
 
 
 class ChatTreasurer(BaseEntity):
-    chat = ForeignKeyField(Chat, backref="treasurer_assignments", unique=True)
+    chat = ForeignKeyField(Chat, backref="treasurer_assignments")
     user = ForeignKeyField(User, backref="treasurer_chats")
+
+    class Meta:
+        indexes = ((("chat", "user"), True),)

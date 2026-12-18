@@ -41,6 +41,7 @@ def _migrate_fundraisers_to_chat() -> None:
 
 def _migrate() -> None:
     _migrate_chat_language()
+    _migrate_chat_treasurer()
     if Fundraiser._meta.table_name not in database.get_tables():
         return
     columns = _legacy_fundraiser_columns()
@@ -58,6 +59,33 @@ def _migrate_chat_language() -> None:
         database.execute_sql(
             "ALTER TABLE chat ADD COLUMN language VARCHAR(2) NOT NULL DEFAULT 'ru'"
         )
+
+
+def _migrate_chat_treasurer() -> None:
+    if ChatTreasurer._meta.table_name not in database.get_tables():
+        return
+    indexes = database.execute_sql(
+        f"PRAGMA index_list({ChatTreasurer._meta.table_name})"
+    ).fetchall()
+    has_chat_only_unique_index = any(
+        index[2]
+        and [
+            column[2]
+            for column in database.execute_sql(f"PRAGMA index_info({index[1]})").fetchall()
+        ]
+        == ["chat_id"]
+        for index in indexes
+    )
+    if not has_chat_only_unique_index:
+        return
+    table = ChatTreasurer._meta.table_name
+    old_table = f"{table}_old"
+    database.execute_sql(f"ALTER TABLE {table} RENAME TO {old_table}")
+    database.create_tables([ChatTreasurer])
+    database.execute_sql(
+        f"INSERT INTO {table} (id, chat_id, user_id) SELECT id, chat_id, user_id FROM {old_table}"
+    )
+    database.execute_sql(f"DROP TABLE {old_table}")
 
 
 def _create_indexes() -> None:

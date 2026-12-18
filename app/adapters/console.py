@@ -50,8 +50,6 @@ def _active_report(chat: Chat) -> str:
 
 def _format_report(chat: Chat, fundraiser_id: int) -> str:
     report = fundraiser_report(chat, fundraiser_id)
-    if not report.fundraiser.is_active:
-        return ""
     people_count = User.select().count()
     users = "\n".join(f"- {user_display_name(chat, user)}" for user in report.paid_users)
     return translate(

@@ -70,8 +70,15 @@ def is_chat_treasurer(chat: Chat, user: User) -> bool:
 
 
 def appoint_treasurer(chat: Chat, user: User) -> ChatTreasurer:
-    ChatTreasurer.delete().where(ChatTreasurer.chat == chat).execute()
-    return ChatTreasurer.create(chat=chat, user=user)
+    treasurer, _ = ChatTreasurer.get_or_create(chat=chat, user=user)
+    return treasurer
+
+
+def remove_treasurer(chat: Chat, user: User | None = None) -> bool:
+    query = ChatTreasurer.delete().where(ChatTreasurer.chat == chat)
+    if user is not None:
+        query = query.where(ChatTreasurer.user == user)
+    return query.execute() > 0
 
 
 def create_fundraiser(

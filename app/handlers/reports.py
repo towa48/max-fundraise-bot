@@ -4,7 +4,6 @@ from ..database import Fundraiser
 from ..services import (
     active_fundraisers,
     fundraiser_report,
-    fundraiser_stats,
     get_or_create_user,
     user_display_name,
 )
@@ -12,30 +11,6 @@ from .common import HandlerContext
 
 
 def register_report_handlers(context: HandlerContext) -> None:
-    @context.dispatcher.message_created(Command("список"))
-    async def all_fundraisers(event: MessageCreated) -> None:
-        chat = await context.chat(event)
-        user_id, name = context.sender(event)
-        user = get_or_create_user(user_id, name)
-        if not context.is_manager(chat, user):
-            await context.reply(event, context.error_text(chat, "manager_only"))
-            return
-        items = [
-            context.text(
-                chat,
-                "list_line",
-                number=item.fundraiser.number,
-                title=item.fundraiser.title,
-                paid=item.paid_count,
-                total=context.rubles(item.total_kopecks),
-            )
-            for item in fundraiser_stats(chat)
-        ]
-        await context.reply(
-            event,
-            "\n".join(items) if items else context.text(chat, "fundraisers_empty"),
-        )
-
     @context.dispatcher.message_created(Command("отчет"))
     async def report(event: MessageCreated) -> None:
         chat = await context.chat(event)
@@ -89,8 +64,6 @@ def register_report_handlers(context: HandlerContext) -> None:
             )
             return
         fund = report_data.fundraiser
-        if not fund.is_active:
-            return
         people_count = await context.chat_people_count(event)
         users = "\n".join(
             f"- {user_display_name(chat, paid_user)}" for paid_user in report_data.paid_users
