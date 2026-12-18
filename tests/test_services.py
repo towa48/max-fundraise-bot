@@ -10,9 +10,12 @@ from app.services import (
     create_fundraiser,
     fundraiser_report,
     get_or_create_chat,
+    get_or_create_user,
     is_chat_treasurer,
     restore_fundraiser,
     set_payment,
+    set_user_name,
+    user_display_name,
 )
 
 
@@ -50,6 +53,29 @@ def test_chat_language_defaults_to_russian_and_is_independent():
     assert translate(english_chat, "active_empty") == (
         "There are no active fundraisers."
     )
+
+
+def test_user_display_name_is_custom_and_survives_real_name_updates():
+    user = User.create(id=1, name="Реальное имя")
+
+    chat = get_or_create_chat(100, "Первый чат")
+    other_chat = get_or_create_chat(200, "Второй чат")
+    set_user_name(chat, user, "Имя в первом отчете")
+    set_user_name(other_chat, user, "Имя во втором отчете")
+
+    assert user_display_name(chat, user) == "Имя в первом отчете"
+    assert user_display_name(other_chat, user) == "Имя во втором отчете"
+    updated = get_or_create_user(1, "Новое реальное имя")
+    assert updated.name == "Новое реальное имя"
+    assert user_display_name(chat, updated) == "Имя в первом отчете"
+
+
+def test_user_display_name_cannot_be_empty():
+    user = User.create(id=1, name="Реальное имя")
+
+    chat = get_or_create_chat(100, "Чат")
+    with pytest.raises(ValueError, match="user_name_empty"):
+        set_user_name(chat, user, "  ")
 
 
 def test_closed_fundraiser_cannot_receive_payment():

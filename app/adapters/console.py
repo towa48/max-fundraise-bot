@@ -12,6 +12,8 @@ from ..services import (
     get_or_create_chat,
     get_or_create_user,
     set_payment,
+    set_user_name,
+    user_display_name,
     user_payments,
 )
 from ..services import restore_fundraiser as restore_fundraiser_service
@@ -39,7 +41,11 @@ def _active_report(chat: Chat) -> str:
         )
         for item in items
     ]
-    return translate(chat, "report_all", lines="\n".join(lines))
+    return translate(
+        chat,
+        "report_all",
+        lines="\n".join(lines),
+    )
 
 
 def _format_report(chat: Chat, fundraiser_id: int) -> str:
@@ -47,7 +53,9 @@ def _format_report(chat: Chat, fundraiser_id: int) -> str:
     if not report.fundraiser.is_active:
         return ""
     people_count = User.select().count()
-    users = "\n".join(f"- {user.name}" for user in report.paid_users)
+    users = "\n".join(
+        f"- {user_display_name(chat, user)}" for user in report.paid_users
+    )
     return translate(
         chat,
         "report_one",
@@ -80,6 +88,15 @@ def run(settings: Settings) -> None:
             argument = arguments[0] if arguments else ""
             if command == "/помощь":
                 print(translate(chat, "help"))
+            elif command == "/имя":
+                chat_user_name = set_user_name(chat, user, argument)
+                print(
+                    translate(
+                        chat,
+                        "user_name_changed",
+                        name=chat_user_name.display_name,
+                    )
+                )
             elif command == "/сборы":
                 print(_active_report(chat))
             elif command == "/мои":

@@ -6,6 +6,7 @@ from ..services import (
     fundraiser_report,
     fundraiser_stats,
     get_or_create_user,
+    user_display_name,
 )
 from .common import HandlerContext
 
@@ -65,7 +66,11 @@ def register_report_handlers(context: HandlerContext) -> None:
             ]
             await context.reply(
                 event,
-                context.text(chat, "report_all", lines="\n".join(lines)),
+                context.text(
+                    chat,
+                    "report_all",
+                    lines="\n".join(lines),
+                ),
             )
             return
         try:
@@ -87,7 +92,10 @@ def register_report_handlers(context: HandlerContext) -> None:
         if not fund.is_active:
             return
         people_count = await context.chat_people_count(event)
-        users = "\n".join(f"- {paid_user.name}" for paid_user in report_data.paid_users)
+        users = "\n".join(
+            f"- {user_display_name(chat, paid_user)}"
+            for paid_user in report_data.paid_users
+        )
         await context.reply(
             event,
             context.text(

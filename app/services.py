@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
-from .database import Chat, ChatTreasurer, Fundraiser, Payment, User
+from .database import Chat, ChatTreasurer, ChatUserName, Fundraiser, Payment, User
 
 
 @dataclass(frozen=True)
@@ -36,6 +36,29 @@ def get_or_create_chat(messenger_id: int, title: str) -> Chat:
         Chat.update(title=title).where(Chat.id == chat.id).execute()
         chat.title = title
     return chat
+
+
+def set_user_name(chat: Chat, user: User, name: str) -> ChatUserName:
+    name = name.strip()
+    if not name:
+        raise ValueError("user_name_empty")
+    chat_user_name, _ = ChatUserName.get_or_create(
+        chat=chat,
+        user=user,
+        defaults={"display_name": name},
+    )
+    if chat_user_name.display_name != name:
+        chat_user_name.display_name = name
+        chat_user_name.save(only=[ChatUserName.display_name])
+    return chat_user_name
+
+
+def user_display_name(chat: Chat, user: User) -> str:
+    chat_user_name = ChatUserName.get_or_none(
+        ChatUserName.chat == chat,
+        ChatUserName.user == user,
+    )
+    return chat_user_name.display_name if chat_user_name else user.name
 
 
 def is_chat_treasurer(chat: Chat, user: User) -> bool:

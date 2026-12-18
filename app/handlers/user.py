@@ -1,7 +1,13 @@
 from maxapi.types import Command, MessageCreated
 
 from ..database import Fundraiser
-from ..services import active_fundraisers, get_or_create_user, set_payment, user_payments
+from ..services import (
+    active_fundraisers,
+    get_or_create_user,
+    set_payment,
+    set_user_name,
+    user_payments,
+)
 from .common import HandlerContext
 
 
@@ -58,6 +64,23 @@ def register_user_handlers(context: HandlerContext) -> None:
     async def help_command(event: MessageCreated) -> None:
         chat = await context.chat(event)
         await context.reply(event, context.text(chat, "help"))
+
+    @dispatcher.message_created(Command("имя"))
+    async def set_name(event: MessageCreated) -> None:
+        chat = await context.chat(event)
+        user_id, sender_name = context.sender(event)
+        user = get_or_create_user(user_id, sender_name)
+        arguments = event.message.body.text.split(maxsplit=1)
+        name = arguments[1] if len(arguments) > 1 else ""
+        try:
+            chat_user_name = set_user_name(chat, user, name)
+        except ValueError as error:
+            await context.reply(event, context.error_text(chat, error))
+            return
+        await context.reply(
+            event,
+            context.text(chat, "user_name_changed", name=chat_user_name.display_name),
+        )
 
     @dispatcher.message_created(Command("оплатил"))
     async def mark_payment(event: MessageCreated) -> None:
