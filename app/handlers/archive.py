@@ -66,8 +66,8 @@ def register_archive_handlers(context: HandlerContext) -> None:
         chat = await context.chat(event)
         user_id, name = context.sender(event)
         user = get_or_create_user(user_id, name)
-        if user.id not in context.settings.administrator_ids:
-            await context.reply(event, context.error_text(chat, "admin_only"))
+        if not context.is_manager(chat, user):
+            await context.reply(event, context.error_text(chat, "manager_only"))
             return
         try:
             fundraiser_id = int(event.message.body.text.split(maxsplit=1)[1])

@@ -35,7 +35,7 @@
   "paid": "paid",
   "unpaid": "not paid",
   "fundraisers_empty": "There are no fundraisers.",
-  "help": "Commands:\n/сборы — active fundraisers\n/мои — my payments\n/оплатил ID — toggle payment\n/имя Name — set user name for reports\n/помощь — this help\nFor treasurer: /создать Name | amount | description, /отчет [ID], /закрыть ID, /архив\nFor administrator: /казначей ID, /казначей снять [ID], /восстановить ID, /язык",
+  "help": "Commands:\n/сборы — active fundraisers\n/мои — my payments\n/оплатил ID — toggle payment\n/имя Name — set user name for reports\n/помощь — this help\nFor treasurer: /создать Name | amount | description, /отчет [ID], /закрыть ID, /архив, /восстановить ID\nFor administrator: /казначей ID, /казначей снять [ID], /язык",
   "payment_marked": "✅ Payment marked.",
   "payment_unmarked": "↩️ Payment mark removed.",
   "new_fundraiser": "#{number} 📣 New fundraiser: {title}\n💰 {amount} per person{description}",
