@@ -1,4 +1,5 @@
 import json
+import random
 from collections.abc import Mapping
 from pathlib import Path
 from typing import cast
@@ -6,7 +7,8 @@ from typing import cast
 from ..database import Chat
 
 SUPPORTED_LANGUAGES = ("ru", "en")
-Locale = Mapping[str, str] | Mapping[str, Mapping[str, str]]
+LocaleValue = str | list[str]
+Locale = Mapping[str, LocaleValue] | Mapping[str, Mapping[str, LocaleValue]]
 TRANSLATIONS: Mapping[str, Locale] = {
     language: cast(
         Locale,
@@ -24,6 +26,14 @@ def translate(chat: Chat, key: str, group: str = "messages", **kwargs: object) -
     locale = TRANSLATIONS[_language(chat)]
     values = locale[group] if group != "messages" else locale
     return cast(Mapping[str, str], values)[key].format(**kwargs)
+
+
+def translate_random(chat: Chat, key: str, group: str = "messages", **kwargs: object) -> str:
+    locale = TRANSLATIONS[_language(chat)]
+    values = locale[group] if group != "messages" else locale
+    value = cast(Mapping[str, LocaleValue], values)[key]
+    template = random.choice(value) if isinstance(value, list) else value
+    return template.format(**kwargs)
 
 
 def error_text(chat: Chat, error: BaseException) -> str:

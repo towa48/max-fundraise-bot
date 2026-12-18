@@ -1,10 +1,16 @@
+from datetime import date, datetime
 from pathlib import Path
 
 import pytest
 
 from app.database import ChatAdmin, Fundraiser, Payment, User, database, initialize_database
 from app.locales import translate
-from app.scheduler import MOSCOW_TIMEZONE, create_scheduler
+from app.scheduler import (
+    MOSCOW_TIMEZONE,
+    create_scheduler,
+    orthodox_easter,
+    variable_holiday_greeting,
+)
 from app.services import (
     appoint_chat_admin,
     appoint_treasurer,
@@ -105,15 +111,49 @@ def test_user_payments_excludes_closed_fundraisers():
 
 def test_new_year_scheduler_configuration():
     scheduler = create_scheduler(object())
-    job = scheduler.get_job("new-year-greeting")
+    new_year_job = scheduler.get_job("new-year-greeting")
+    womens_day_job = scheduler.get_job("womens-day-greeting")
 
-    assert job is not None
-    fields = {field.name: str(field) for field in job.trigger.fields}
-    assert fields["month"] == "1"
-    assert fields["day"] == "1"
-    assert fields["hour"] == "0"
-    assert fields["minute"] == "0"
-    assert str(job.trigger.timezone) == str(MOSCOW_TIMEZONE)
+    assert new_year_job is not None
+    assert womens_day_job is not None
+    new_year_fields = {field.name: str(field) for field in new_year_job.trigger.fields}
+    womens_day_fields = {field.name: str(field) for field in womens_day_job.trigger.fields}
+    assert new_year_fields["month"] == "1"
+    assert new_year_fields["day"] == "1"
+    assert new_year_fields["hour"] == "0"
+    assert new_year_fields["minute"] == "0"
+    assert womens_day_fields["month"] == "3"
+    assert womens_day_fields["day"] == "8"
+    assert womens_day_fields["hour"] == "8"
+    assert womens_day_fields["minute"] == "0"
+    assert str(new_year_job.trigger.timezone) == str(MOSCOW_TIMEZONE)
+    assert str(womens_day_job.trigger.timezone) == str(MOSCOW_TIMEZONE)
+
+
+@pytest.mark.parametrize(
+    ("start_date", "greeting"),
+    (
+        (datetime(2026, 1, 15, 9, 0), "old_new_year"),
+        (datetime(2026, 2, 23, 9, 0), "maslenitsa"),
+        (datetime(2026, 4, 13, 9, 0), "easter"),
+    ),
+)
+def test_scheduler_moves_passed_variable_holiday_to_next_year(start_date, greeting):
+    scheduler = create_scheduler(
+        object(),
+        start_date.replace(tzinfo=MOSCOW_TIMEZONE),
+    )
+
+    matching_jobs = [job for job in scheduler.get_jobs() if job.id.startswith(f"{greeting}-")]
+    assert any("-2027-" in job.id for job in matching_jobs)
+    assert not any("-2026-" in job.id for job in matching_jobs)
+
+
+def test_variable_holiday_dates():
+    assert orthodox_easter(2026) == date(2026, 4, 12)
+    assert variable_holiday_greeting(date(2026, 1, 14)) == "old_new_year"
+    assert variable_holiday_greeting(date(2026, 2, 22)) == "maslenitsa"
+    assert variable_holiday_greeting(date(2026, 4, 12)) == "easter"
 
 
 def test_delete_fundraiser_removes_fundraiser_and_payments():

@@ -28,6 +28,31 @@
     "ru": "Русский",
     "en": "English"
   },
+  "greetings": {
+    "new_year": [
+      "✨ Happy New Year! May it bring you joy, warmth, and many wonderful moments!",
+      "🎄 Happy New Year! Wishing you a magical mood, success, and your fondest dreams come true!",
+      "🥂 May the New Year be full of joy, kind encounters, and pleasant surprises!"
+    ],
+    "womens_day": [
+      "🌺 Happy Women's Day! Wishing you flowers, a wonderful mood, and your fondest dreams come true!"
+    ],
+    "maslenitsa": [
+      "🥞 Happy Maslenitsa! Wishing you sunny spirits, warm gatherings, and delicious pancakes!",
+      "🌞 Happy Maslenitsa! May winter leave and spring bring you joy and renewed energy!",
+      "🎉 Happy Maslenitsa! Wishing you joyful celebrations, family warmth, and dreams come true!"
+    ],
+    "easter": [
+      "✨ Happy Easter! Wishing you peace, kindness, warmth, and a bright celebration!",
+      "🕊️ Happy Easter! May this holiday fill your heart with joy, hope, and love!",
+      "🥚 Happy Easter! Wishing you health, prosperity, and the comfort of family!"
+    ],
+    "old_new_year": [
+      "🎄 Happy Old New Year! It is a wonderful reason to gather with loved ones once again — wishing you warmth, joy, and a cozy celebration!",
+      "✨ Happy Old New Year! May this holiday bring family and friends together around the table once more!",
+      "🥂 Happy Old New Year! Wishing you another chance to be with loved ones, share warmth, and make happy new memories!"
+    ]
+  },
   "active_empty": "There are no active fundraisers.",
   "fundraiser": "#{number} 💰 {title} — {amount} per person, 🧑‍🤝‍🧑 paid {paid} of {people}, collected {total}{description}",
   "report_line": "#{number} 💰 {title}: {amount} per person, 🧑‍🤝‍🧑 paid {paid} of {people}, collected {total}",
@@ -58,7 +83,6 @@
   "delete_cancel_button": "Cancel",
   "delete_cancelled": "Deletion cancelled.",
   "deleted": "✅ Fundraiser #{number} deleted.",
-  "new_year": "🎉 Happy New Year! Wishing you happiness, health, and fulfilled dreams!",
   "admin_assigned": "✅ You are now the administrator of this chat.",
   "language_changed": "Chat language changed to English.",
   "console_started": "Development console mode. Enter /помощь or /выход.",
