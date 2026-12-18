@@ -1,7 +1,15 @@
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
-from .database import Chat, ChatTreasurer, ChatUserName, Fundraiser, Payment, User
+from .database import (
+    Chat,
+    ChatAdmin,
+    ChatTreasurer,
+    ChatUserName,
+    Fundraiser,
+    Payment,
+    User,
+)
 
 
 @dataclass(frozen=True)
@@ -59,6 +67,14 @@ def user_display_name(chat: Chat, user: User) -> str:
         ChatUserName.user == user,
     )
     return chat_user_name.display_name if chat_user_name else user.name
+
+
+def is_chat_admin(chat: Chat, user: User) -> bool:
+    return ChatAdmin.select().where(ChatAdmin.chat == chat, ChatAdmin.user == user).exists()
+
+
+def appoint_chat_admin(chat: Chat, user: User) -> tuple[ChatAdmin, bool]:
+    return ChatAdmin.get_or_create(chat=chat, defaults={"user": user})
 
 
 def is_chat_treasurer(chat: Chat, user: User) -> bool:
@@ -144,6 +160,13 @@ def restore_fundraiser(chat: Chat, number: int) -> Fundraiser:
     return fundraiser
 
 
+def delete_fundraiser(chat: Chat, number: int) -> Fundraiser:
+    fundraiser = get_fundraiser(chat, number)
+    Payment.delete().where(Payment.fundraiser == fundraiser).execute()
+    fundraiser.delete_instance()
+    return fundraiser
+
+
 def active_fundraisers(chat: Chat) -> list[FundraiserStats]:
     result = []
     for fundraiser in Fundraiser.select().where(Fundraiser.chat == chat, Fundraiser.is_active):
@@ -211,6 +234,6 @@ def user_payments(user: User, chat: Chat) -> list[tuple[Fundraiser, bool]]:
             Payment.select().where(Payment.user == user, Payment.fundraiser == fundraiser).exists(),
         )
         for fundraiser in Fundraiser.select()
-        .where(Fundraiser.chat == chat)
+        .where(Fundraiser.chat == chat, Fundraiser.is_active)
         .order_by(Fundraiser.created_at.desc())
     ]

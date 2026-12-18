@@ -1,18 +1,29 @@
 from maxapi.types import Command, MessageCreated
 
 from ..database import User
+from ..services import appoint_chat_admin, get_or_create_user, remove_treasurer
 from ..services import appoint_treasurer as assign_treasurer
-from ..services import get_or_create_user, remove_treasurer
 from .common import HandlerContext
 
 
 def register_admin_handlers(context: HandlerContext) -> None:
+    @context.dispatcher.message_created(Command("старт"))
+    async def start(event: MessageCreated) -> None:
+        chat = await context.chat(event)
+        user_id, name = context.sender(event)
+        user = get_or_create_user(user_id, name)
+        _, created = appoint_chat_admin(chat, user)
+        if created:
+            await context.reply(event, context.text(chat, "admin_assigned"))
+        else:
+            await context.reply(event, context.error_text(chat, "admin_already_assigned"))
+
     @context.dispatcher.message_created(Command("казначей"))
     async def appoint_treasurer(event: MessageCreated) -> None:
         chat = await context.chat(event)
         user_id, name = context.sender(event)
         user = get_or_create_user(user_id, name)
-        if user.id not in context.settings.administrator_ids:
+        if not context.is_admin(chat, user):
             await context.reply(event, context.error_text(chat, "admin_only"))
             return
         argument = event.message.body.text.split(maxsplit=1)

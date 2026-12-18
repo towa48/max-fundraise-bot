@@ -2,10 +2,20 @@
 
 from pathlib import Path
 
-from .entities import Chat, ChatTreasurer, ChatUserName, Fundraiser, Payment, User, database
+from .entities import (
+    Chat,
+    ChatAdmin,
+    ChatTreasurer,
+    ChatUserName,
+    Fundraiser,
+    Payment,
+    User,
+    database,
+)
 
 __all__ = [
     "Chat",
+    "ChatAdmin",
     "ChatTreasurer",
     "ChatUserName",
     "Fundraiser",
@@ -99,5 +109,7 @@ def initialize_database(path: Path) -> None:
     database.init(path)
     database.connect(reuse_if_open=True)
     _migrate()
-    database.create_tables([Chat, User, Fundraiser, ChatTreasurer, ChatUserName, Payment])
+    database.create_tables(
+        [Chat, User, Fundraiser, ChatAdmin, ChatTreasurer, ChatUserName, Payment]
+    )
     _create_indexes()

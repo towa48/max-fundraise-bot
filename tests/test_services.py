@@ -2,21 +2,25 @@ from pathlib import Path
 
 import pytest
 
-from app.database import Payment, User, database, initialize_database
+from app.database import ChatAdmin, Fundraiser, Payment, User, database, initialize_database
 from app.locales import translate
 from app.services import (
+    appoint_chat_admin,
     appoint_treasurer,
     close_fundraiser,
     create_fundraiser,
+    delete_fundraiser,
     fundraiser_report,
     get_or_create_chat,
     get_or_create_user,
+    is_chat_admin,
     is_chat_treasurer,
     remove_treasurer,
     restore_fundraiser,
     set_payment,
     set_user_name,
     user_display_name,
+    user_payments,
 )
 
 
@@ -86,6 +90,33 @@ def test_closed_fundraiser_cannot_receive_payment():
         set_payment(user, fund)
 
 
+def test_user_payments_excludes_closed_fundraisers():
+    user = User.create(id=1, name="Анна")
+    chat = get_or_create_chat(100, "Чат")
+    active = create_fundraiser(chat, user, "Активный", 100)
+    closed = create_fundraiser(chat, user, "Закрытый", 100)
+    close_fundraiser(chat, closed.number)
+
+    payments = user_payments(user, chat)
+
+    assert [fundraiser.number for fundraiser, _ in payments] == [active.number]
+
+
+def test_delete_fundraiser_removes_fundraiser_and_payments():
+    creator = User.create(id=1, name="Анна")
+    payer = User.create(id=2, name="Борис")
+    chat = get_or_create_chat(100, "Чат")
+    fund = create_fundraiser(chat, creator, "Подарок", 150_000)
+    set_payment(payer, fund)
+
+    deleted = delete_fundraiser(chat, fund.number)
+
+    assert deleted.id == fund.id
+    assert Payment.select().count() == 0
+    with pytest.raises(Fundraiser.DoesNotExist):
+        fundraiser_report(chat, fund.number)
+
+
 def test_fundraiser_report_contains_paid_users_and_total():
     creator = User.create(id=1, name="Анна")
     payer = User.create(id=2, name="Борис")
@@ -148,3 +179,21 @@ def test_treasurer_is_scoped_to_chat():
     assert is_chat_treasurer(first_chat, second_user) is True
     assert remove_treasurer(first_chat) is True
     assert remove_treasurer(first_chat) is False
+
+
+def test_chat_admin_is_assigned_once_per_chat():
+    first_user = User.create(id=1, name="Анна")
+    second_user = User.create(id=2, name="Борис")
+    first_chat = get_or_create_chat(100, "Первый чат")
+    second_chat = get_or_create_chat(200, "Второй чат")
+
+    _, created = appoint_chat_admin(first_chat, first_user)
+    _, created_again = appoint_chat_admin(first_chat, second_user)
+    appoint_chat_admin(second_chat, second_user)
+
+    assert created is True
+    assert created_again is False
+    assert is_chat_admin(first_chat, first_user) is True
+    assert is_chat_admin(first_chat, second_user) is False
+    assert is_chat_admin(second_chat, second_user) is True
+    assert ChatAdmin.select().count() == 2

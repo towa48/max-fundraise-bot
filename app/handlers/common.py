@@ -6,7 +6,7 @@ from maxapi.types import MessageCreated
 from ..config import Settings
 from ..database import Chat, User
 from ..locales import error_text, translate
-from ..services import get_or_create_chat, is_chat_treasurer
+from ..services import get_or_create_chat, is_chat_admin, is_chat_treasurer
 
 
 @dataclass(frozen=True)
@@ -24,7 +24,10 @@ class HandlerContext:
         return f"{kopecks / 100:.2f} ₽"
 
     def is_manager(self, chat: Chat, user: User) -> bool:
-        return is_chat_treasurer(chat, user) or user.id in self.settings.administrator_ids
+        return is_chat_treasurer(chat, user) or self.is_admin(chat, user)
+
+    def is_admin(self, chat: Chat, user: User) -> bool:
+        return is_chat_admin(chat, user) or user.id in self.settings.administrator_ids
 
     @staticmethod
     async def reply(event: MessageCreated, text: str) -> None:
