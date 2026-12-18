@@ -25,6 +25,42 @@ def register_admin_handlers(context: HandlerContext) -> None:
         else:
             await context.reply(event, context.error_text(chat, "admin_already_assigned"))
 
+    @context.dispatcher.message_created(Command("участники"))
+    async def list_participants(event: MessageCreated) -> None:
+        chat = await context.chat(event)
+        user_id, name = context.sender(event)
+        user = get_or_create_user(user_id, name)
+        if not context.is_admin(chat, user):
+            await context.reply(event, context.error_text(chat, "admin_only"))
+            return
+
+        members = []
+        marker = None
+        while True:
+            page = await event.bot.get_chat_members(
+                chat_id=event.chat_id,
+                marker=marker,
+                count=100,
+            )
+            members.extend(member for member in page.members if not member.is_bot)
+            if page.marker is None:
+                break
+            marker = page.marker
+
+        users = "\n".join(
+            context.text(
+                chat,
+                "chat_participant",
+                name=member.name or str(member.user_id),
+                id=member.user_id,
+            )
+            for member in members
+        )
+        await event.bot.send_message(
+            user_id=user_id,
+            text=context.text(chat, "chat_participants", users=users),
+        )
+
     @context.dispatcher.message_created(Command("казначей"))
     async def appoint_treasurer(event: MessageCreated) -> None:
         chat = await context.chat(event)
