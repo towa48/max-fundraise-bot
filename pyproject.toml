@@ -1,0 +1,36 @@
+[project]
+name = "max-fundraise-bot"
+version = "0.1.0"
+description = "MAX bot for tracking shared fundraisers and payments"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "maxapi>=0.1.5",
+    "peewee>=3.17.9",
+    "pydantic-settings>=2.7.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.4",
+    "ruff>=0.9.4",
+    "taskipy>=1.14.1",
+]
+
+[tool.uv]
+default-groups = ["dev"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.taskipy.tasks]
+test = "pytest"
+lint = "ruff check ."
+format = "ruff format ."
+check = "task lint && task test"
+run = "python -m app"
+
