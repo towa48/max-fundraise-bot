@@ -21,7 +21,7 @@ class HandlerContext:
 
     @staticmethod
     def rubles(kopecks: int) -> str:
-        return f"{kopecks / 100:.2f} ₽"
+        return f"{kopecks / 100:.0f} ₽"
 
     def is_manager(self, chat: Chat, user: User) -> bool:
         return is_chat_treasurer(chat, user) or self.is_admin(chat, user)

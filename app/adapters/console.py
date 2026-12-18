@@ -20,7 +20,7 @@ from ..services import restore_fundraiser as restore_fundraiser_service
 
 
 def _rubles(kopecks: int) -> str:
-    return f"{kopecks / 100:.2f} ₽"
+    return f"{kopecks / 100:.0f} ₽"
 
 
 def _active_report(chat: Chat) -> str:
