@@ -51,6 +51,8 @@
   "restored": "✅ Fundraiser #{number} is active again.",
   "treasurer_assigned": "✅ {name} is now the treasurer.",
   "treasurer_removed": "✅ The treasurer was removed from this chat.",
+  "treasurer_select": "Choose a treasurer to remove:",
+  "treasurers_empty": "There are no treasurers assigned in this chat.",
   "delete_confirm": "Delete fundraiser #{number} «{title}»?\nCreated: {created_at}",
   "delete_confirm_button": "Delete",
   "delete_cancel_button": "Cancel",

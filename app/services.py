@@ -97,6 +97,13 @@ def remove_treasurer(chat: Chat, user: User | None = None) -> bool:
     return query.execute() > 0
 
 
+def chat_treasurers(chat: Chat) -> list[User]:
+    return [
+        assignment.user
+        for assignment in ChatTreasurer.select().where(ChatTreasurer.chat == chat).join(User)
+    ]
+
+
 def create_fundraiser(
     chat: Chat, creator: User, title: str, target_kopecks: int, description: str = ""
 ) -> Fundraiser:

@@ -51,6 +51,8 @@
   "restored": "✅ Сбор #{number} снова активен.",
   "treasurer_assigned": "✅ {name} назначен казначеем.",
   "treasurer_removed": "✅ Казначей удален из этого чата.",
+  "treasurer_select": "Выберите казначея для снятия:",
+  "treasurers_empty": "В этом чате нет назначенных казначеев.",
   "delete_confirm": "Удалить сбор #{number} «{title}»?\nДата создания: {created_at}",
   "delete_confirm_button": "Удалить",
   "delete_cancel_button": "Отмена",
