@@ -67,7 +67,7 @@
   "payment_unmarked": "↩️ Payment mark removed.",
   "new_fundraiser": "#{number} 📣 New fundraiser: {title}\n💰 {amount} per person{description}",
   "report_all": "📊 Active fundraisers report:\n{lines}",
-  "report_one": "#{number} 📊 Report for «{title}»\n🧑‍🤝‍🧑 Paid: {paid} of {people}\n💰 Collected: {total}\nParticipants:\n{users}",
+  "report_one": "#{number} 📊 Report for «{title}» ({amount} per person)\n🧑‍🤝‍🧑 Paid: {paid} of {people}\n💰 Collected: {total}\nPaid:\n{users}",
   "user_name_changed": "✅ User name for reports changed to «{name}».",
   "participants_empty": "- nobody has marked payment yet",
   "closed": "🔒 Fundraiser #{number} closed.",

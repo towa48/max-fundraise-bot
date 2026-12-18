@@ -69,7 +69,7 @@
   "payment_unmarked": "↩️ Отметка об оплате снята.",
   "new_fundraiser": "#{number} 📣 Организован новый сбор: {title}\n💰 Собираем по {amount}{description}",
   "report_all": "📊 Отчет по активным сборам:\n{lines}",
-  "report_one": "#{number} 📊 Отчет по сбору «{title}»\n🧑‍🤝‍🧑 Сдали: {paid} из {people}\n💰 Собрано: {total}\nУчастники:\n{users}",
+  "report_one": "#{number} 📊 Отчет по сбору «{title}» (по {amount})\n🧑‍🤝‍🧑 Сдали: {paid} из {people}\n💰 Собрано: {total}\nСдали:\n{users}",
   "user_name_changed": "✅ Имя пользователя для отчетов изменено на «{name}».",
   "participants_empty": "- пока никто не отметил оплату",
   "closed": "🔒 Сбор #{number} закрыт.",

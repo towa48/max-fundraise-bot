@@ -58,6 +58,7 @@ def _format_report(chat: Chat, fundraiser_id: int) -> str:
         "report_one",
         number=report.fundraiser.number,
         title=report.fundraiser.title,
+        amount=_rubles(report.fundraiser.target_kopecks),
         paid=report.paid_count,
         people=people_count,
         total=_rubles(report.total_kopecks),

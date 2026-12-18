@@ -75,6 +75,7 @@ def register_report_handlers(context: HandlerContext) -> None:
                 "report_one",
                 number=fund.number,
                 title=fund.title,
+                amount=context.rubles(fund.target_kopecks),
                 paid=report_data.paid_count,
                 people=people_count,
                 total=context.rubles(report_data.total_kopecks),
