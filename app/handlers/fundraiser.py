@@ -9,10 +9,11 @@ from .common import HandlerContext
 def register_fundraiser_handlers(context: HandlerContext) -> None:
     @context.dispatcher.message_created(Command("создать"))
     async def create_command(event: MessageCreated) -> None:
+        chat = await context.chat(event)
         user_id, name = context.sender(event)
         user = get_or_create_user(user_id, name)
-        if not context.is_manager(user):
-            await context.reply(event, "Команда доступна только казначею или администратору.")
+        if not context.is_manager(chat, user):
+            await context.reply(event, context.error_text(chat, "manager_only"))
             return
         try:
             _, raw = event.message.body.text.split(maxsplit=1)
@@ -21,17 +22,21 @@ def register_fundraiser_handlers(context: HandlerContext) -> None:
                 (Decimal(amount.replace(",", ".")) * 100).quantize(Decimal("1"))
             )
             fundraiser = create_fundraiser(
-                user, title, amount_kopecks, description[0] if description else ""
+                chat, user, title, amount_kopecks, description[0] if description else ""
             )
         except (IndexError, InvalidOperation, ValueError):
-            await context.reply(event, "Формат: /создать Название | сумма в рублях | описание")
+            await context.reply(event, context.validate(chat, "create_format"))
             return
         description = f"\n{fundraiser.description}" if fundraiser.description else ""
         await event.bot.send_message(
             chat_id=event.chat_id,
-            text=(
-                f"#{fundraiser.id} 📣 Организован новый сбор: {fundraiser.title}\n"
-                f"💰 Собираем по {context.rubles(fundraiser.target_kopecks)}{description}"
+            text=context.text(
+                chat,
+                "new_fundraiser",
+                number=fundraiser.number,
+                title=fundraiser.title,
+                amount=context.rubles(fundraiser.target_kopecks),
+                description=description,
             ),
         )
 

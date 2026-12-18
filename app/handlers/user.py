@@ -10,51 +10,80 @@ def register_user_handlers(context: HandlerContext) -> None:
 
     @dispatcher.message_created(Command("сборы"))
     async def list_active(event: MessageCreated) -> None:
+        chat = await context.chat(event)
         people_count = await context.chat_people_count(event)
         parts = []
-        for item in active_fundraisers():
+        for item in active_fundraisers(chat):
             fund = item.fundraiser
             description = f"\n{fund.description}" if fund.description else ""
             parts.append(
-                f"#{fund.id} 💰 {fund.title} — собираем по {context.rubles(fund.target_kopecks)}, "
-                f"👥 сдали {item.paid_count} из {people_count}, "
-                f"собрано {context.rubles(item.total_kopecks)}{description}"
+                context.text(
+                    chat,
+                    "fundraiser",
+                    number=fund.number,
+                    title=fund.title,
+                    amount=context.rubles(fund.target_kopecks),
+                    paid=item.paid_count,
+                    people=people_count,
+                    total=context.rubles(item.total_kopecks),
+                    description=description,
+                )
             )
-        await context.reply(event, "\n\n".join(parts) if parts else "Активных сборов пока нет.")
+        await context.reply(
+            event,
+            "\n\n".join(parts) if parts else context.text(chat, "active_empty"),
+        )
 
     @dispatcher.message_created(Command("мои"))
     async def my_payments(event: MessageCreated) -> None:
+        chat = await context.chat(event)
         user_id, name = context.sender(event)
         user = get_or_create_user(user_id, name)
         items = [
-            f"#{fund.id} {fund.title}: {'оплачено' if paid else 'не оплачено'}"
-            for fund, paid in user_payments(user)
+            context.text(
+                chat,
+                "my_payment",
+                number=fund.number,
+                title=fund.title,
+                status=context.text(chat, "paid" if paid else "unpaid"),
+            )
+            for fund, paid in user_payments(user, chat)
         ]
-        await context.reply(event, "\n".join(items) if items else "Сборов пока нет.")
+        await context.reply(
+            event,
+            "\n".join(items) if items else context.text(chat, "fundraisers_empty"),
+        )
 
     @dispatcher.message_created(Command("помощь"))
     async def help_command(event: MessageCreated) -> None:
-        await context.reply(
-            event,
-            "Команды:\n/сборы — активные сборы\n/мои — мои отметки\n"
-            "/оплатил ID — отметить или снять оплату\n/помощь — эта справка\n"
-            "Для казначея: /создать Название | сумма | описание, /список, "
-            "/отчет [ID], /закрыть ID\n"
-            "Для администратора: /казначей ID, /архив, /восстановить ID",
-        )
+        chat = await context.chat(event)
+        await context.reply(event, context.text(chat, "help"))
 
     @dispatcher.message_created(Command("оплатил"))
     async def mark_payment(event: MessageCreated) -> None:
+        chat = await context.chat(event)
         user_id, name = context.sender(event)
         user = get_or_create_user(user_id, name)
         try:
             fundraiser_id = int(event.message.body.text.split(maxsplit=1)[1])
-            fundraiser = Fundraiser.get_by_id(fundraiser_id)
+            fundraiser = Fundraiser.get(
+                Fundraiser.chat == chat, Fundraiser.number == fundraiser_id
+            )
             paid = set_payment(user, fundraiser)
         except (IndexError, ValueError, Fundraiser.DoesNotExist) as error:
             await context.reply(
-                event, f"Не удалось отметить оплату: {error or 'укажите ID сбора'}."
+                event,
+                context.error_text(
+                    chat,
+                    "payment_error",
+                    error=context.error(chat, error)
+                    if error
+                    else context.validate(chat, "argument_required"),
+                ),
             )
             return
-        await context.reply(event, "✅ Оплата отмечена." if paid else "↩️ Отметка об оплате снята.")
+        await context.reply(
+            event,
+            context.text(chat, "payment_marked" if paid else "payment_unmarked"),
+        )
 

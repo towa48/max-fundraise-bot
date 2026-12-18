@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
-from .database import Fundraiser, Payment, User
+from .database import Chat, ChatTreasurer, Fundraiser, Payment, User
 
 
 @dataclass(frozen=True)
@@ -27,25 +27,61 @@ def get_or_create_user(user_id: int, name: str) -> User:
     return user
 
 
+def get_or_create_chat(messenger_id: int, title: str) -> Chat:
+    chat, created = Chat.get_or_create(
+        messenger_id=messenger_id,
+        defaults={"title": title or str(messenger_id)},
+    )
+    if not created and title and chat.title != title:
+        Chat.update(title=title).where(Chat.id == chat.id).execute()
+        chat.title = title
+    return chat
+
+
+def is_chat_treasurer(chat: Chat, user: User) -> bool:
+    return ChatTreasurer.select().where(
+        ChatTreasurer.chat == chat, ChatTreasurer.user == user
+    ).exists()
+
+
+def appoint_treasurer(chat: Chat, user: User) -> ChatTreasurer:
+    ChatTreasurer.delete().where(ChatTreasurer.chat == chat).execute()
+    return ChatTreasurer.create(chat=chat, user=user)
+
+
 def create_fundraiser(
-    creator: User, title: str, target_kopecks: int, description: str = ""
+    chat: Chat, creator: User, title: str, target_kopecks: int, description: str = ""
 ) -> Fundraiser:
     if not title.strip():
-        raise ValueError("Название сбора не может быть пустым.")
+        raise ValueError("title_empty")
     if target_kopecks <= 0:
-        raise ValueError("Сумма должна быть больше нуля.")
-    return Fundraiser.create(
-        title=title.strip(),
-        description=description.strip(),
-        target_kopecks=target_kopecks,
-        creator=creator,
-    )
+        raise ValueError("amount_invalid")
+    with Fundraiser._meta.database.atomic():
+        last_number = (
+            Fundraiser.select(Fundraiser.number)
+            .where(Fundraiser.chat == chat)
+            .order_by(Fundraiser.number.desc())
+            .first()
+        )
+        number = last_number.number + 1 if last_number else 1
+        return Fundraiser.create(
+            number=number,
+            title=title.strip(),
+            description=description.strip(),
+            target_kopecks=target_kopecks,
+            chat=chat,
+            creator=creator,
+        )
+
+
+def get_fundraiser(chat: Chat, number: int) -> Fundraiser:
+    return Fundraiser.get(Fundraiser.chat == chat, Fundraiser.number == number)
 
 
 def set_payment(user: User, fundraiser: Fundraiser) -> bool:
     fundraiser = Fundraiser.get_by_id(fundraiser.id)
     if not fundraiser.is_active:
-        raise ValueError("Сбор уже закрыт.")
+        raise ValueError("closed")
     payment, created = Payment.get_or_create(
         user=user,
         fundraiser=fundraiser,
@@ -56,29 +92,31 @@ def set_payment(user: User, fundraiser: Fundraiser) -> bool:
     return created
 
 
-def close_fundraiser(fundraiser_id: int) -> Fundraiser:
-    fundraiser = Fundraiser.get_by_id(fundraiser_id)
+def close_fundraiser(chat: Chat, number: int) -> Fundraiser:
+    fundraiser = get_fundraiser(chat, number)
     if not fundraiser.is_active:
-        raise ValueError("Сбор уже закрыт.")
+        raise ValueError("closed")
     fundraiser.is_active = False
     fundraiser.closed_at = datetime.now(UTC)
     fundraiser.save()
     return fundraiser
 
 
-def restore_fundraiser(fundraiser_id: int) -> Fundraiser:
-    fundraiser = Fundraiser.get_by_id(fundraiser_id)
+def restore_fundraiser(chat: Chat, number: int) -> Fundraiser:
+    fundraiser = get_fundraiser(chat, number)
     if fundraiser.is_active:
-        raise ValueError("Сбор уже активен.")
+        raise ValueError("active")
     fundraiser.is_active = True
     fundraiser.closed_at = None
     fundraiser.save()
     return fundraiser
 
 
-def active_fundraisers() -> list[FundraiserStats]:
+def active_fundraisers(chat: Chat) -> list[FundraiserStats]:
     result = []
-    for fundraiser in Fundraiser.select().where(Fundraiser.is_active):
+    for fundraiser in Fundraiser.select().where(
+        Fundraiser.chat == chat, Fundraiser.is_active
+    ):
         payments = Payment.select().where(Payment.fundraiser == fundraiser)
         result.append(
             FundraiserStats(
@@ -90,9 +128,13 @@ def active_fundraisers() -> list[FundraiserStats]:
     return result
 
 
-def fundraiser_stats() -> list[FundraiserStats]:
+def fundraiser_stats(chat: Chat) -> list[FundraiserStats]:
     result = []
-    for fundraiser in Fundraiser.select().order_by(Fundraiser.created_at.desc()):
+    for fundraiser in (
+        Fundraiser.select()
+        .where(Fundraiser.chat == chat)
+        .order_by(Fundraiser.created_at.desc())
+    ):
         payments = Payment.select().where(Payment.fundraiser == fundraiser)
         result.append(
             FundraiserStats(
@@ -104,9 +146,11 @@ def fundraiser_stats() -> list[FundraiserStats]:
     return result
 
 
-def archived_fundraisers() -> list[FundraiserStats]:
+def archived_fundraisers(chat: Chat) -> list[FundraiserStats]:
     result = []
-    for fundraiser in Fundraiser.select().where(~Fundraiser.is_active):
+    for fundraiser in Fundraiser.select().where(
+        Fundraiser.chat == chat, ~Fundraiser.is_active
+    ):
         payments = Payment.select().where(Payment.fundraiser == fundraiser)
         result.append(
             FundraiserStats(
@@ -118,8 +162,8 @@ def archived_fundraisers() -> list[FundraiserStats]:
     return result
 
 
-def fundraiser_report(fundraiser_id: int) -> FundraiserReport:
-    fundraiser = Fundraiser.get_by_id(fundraiser_id)
+def fundraiser_report(chat: Chat, number: int) -> FundraiserReport:
+    fundraiser = get_fundraiser(chat, number)
     payments = list(
         Payment.select(Payment, User)
         .join(User)
@@ -134,7 +178,7 @@ def fundraiser_report(fundraiser_id: int) -> FundraiserReport:
     )
 
 
-def user_payments(user: User) -> list[tuple[Fundraiser, bool]]:
+def user_payments(user: User, chat: Chat) -> list[tuple[Fundraiser, bool]]:
     return [
         (
             fundraiser,
@@ -142,5 +186,7 @@ def user_payments(user: User) -> list[tuple[Fundraiser, bool]]:
             .where(Payment.user == user, Payment.fundraiser == fundraiser)
             .exists(),
         )
-        for fundraiser in Fundraiser.select().order_by(Fundraiser.created_at.desc())
+        for fundraiser in Fundraiser.select()
+        .where(Fundraiser.chat == chat)
+        .order_by(Fundraiser.created_at.desc())
     ]

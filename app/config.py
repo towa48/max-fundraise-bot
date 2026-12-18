@@ -4,7 +4,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    max_bot_token: str
+    app_env: str = "production"
+    max_bot_token: str = ""
     admin_ids: str = ""
     database_path: Path = Path("data/max_fundraise.sqlite3")
 

@@ -1,12 +1,17 @@
-from maxapi import Bot, Dispatcher
-
 from .config import Settings
 from .database import initialize_database
-from .handlers.commands import register_handlers
 
 settings = Settings()
 initialize_database(settings.database_path)
-bot = Bot(settings.max_bot_token)
-dispatcher = Dispatcher()
-register_handlers(dispatcher, settings)
+
+
+async def run() -> None:
+    if settings.app_env.lower() == "development":
+        from .adapters.console import run
+
+        run(settings)
+        return
+    from .adapters.max import run
+
+    await run(settings)
 

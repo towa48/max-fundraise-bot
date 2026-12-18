@@ -2,13 +2,79 @@
 
 from pathlib import Path
 
-from .entities import Fundraiser, Payment, User, database
+from .entities import Chat, ChatTreasurer, Fundraiser, Payment, User, database
 
-__all__ = ["Fundraiser", "Payment", "User", "database", "initialize_database"]
+__all__ = [
+    "Chat",
+    "ChatTreasurer",
+    "Fundraiser",
+    "Payment",
+    "User",
+    "database",
+    "initialize_database",
+]
+
+
+def _legacy_fundraiser_columns() -> set[str]:
+    return {
+        column.name
+        for column in database.get_columns(Fundraiser._meta.table_name)
+    }
+
+
+def _add_fundraiser_chat_columns(columns: set[str]) -> None:
+    if "chat_id" not in columns:
+        database.execute_sql("ALTER TABLE fundraiser ADD COLUMN chat_id INTEGER")
+    if "number" not in columns:
+        database.execute_sql("ALTER TABLE fundraiser ADD COLUMN number INTEGER")
+
+
+def _migrate_fundraisers_to_chat() -> None:
+    database.create_tables([Chat])
+    migrated_chat, _ = Chat.get_or_create(
+        messenger_id=0,
+        defaults={"title": "Migrated chat"},
+    )
+    for number, fundraiser in enumerate(
+        Fundraiser.select().order_by(Fundraiser.id), start=1
+    ):
+        Fundraiser.update(chat=migrated_chat, number=number).where(
+            Fundraiser.id == fundraiser.id
+        ).execute()
+
+
+def _migrate() -> None:
+    _migrate_chat_language()
+    if Fundraiser._meta.table_name not in database.get_tables():
+        return
+    columns = _legacy_fundraiser_columns()
+    if "chat_id" in columns and "number" in columns:
+        return
+    _add_fundraiser_chat_columns(columns)
+    _migrate_fundraisers_to_chat()
+
+
+def _migrate_chat_language() -> None:
+    if Chat._meta.table_name not in database.get_tables():
+        return
+    columns = {column.name for column in database.get_columns(Chat._meta.table_name)}
+    if "language" not in columns:
+        database.execute_sql(
+            "ALTER TABLE chat ADD COLUMN language VARCHAR(2) NOT NULL DEFAULT 'ru'"
+        )
+
+
+def _create_indexes() -> None:
+    database.execute_sql(
+        "CREATE UNIQUE INDEX IF NOT EXISTS fundraiser_chat_number "
+        "ON fundraiser (chat_id, number)"
+    )
 
 
 def initialize_database(path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     database.init(path)
     database.connect(reuse_if_open=True)
-    database.create_tables([User, Fundraiser, Payment])
+    _migrate()
+    database.create_tables([Chat, User, Fundraiser, ChatTreasurer, Payment])
+    _create_indexes()
