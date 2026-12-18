@@ -62,3 +62,7 @@ def migrate_legacy_values(database, table: str, column: str) -> None:
                 f'UPDATE "{table}" SET "{column}" = ? WHERE id = ?',
                 (encrypt(value), row_id),
             )
+
+
+if __name__ == "__main__":
+    print(generate_encryption_key())

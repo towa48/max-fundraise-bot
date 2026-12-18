@@ -34,5 +34,6 @@ test = "pytest"
 lint = "ruff check ."
 format = "ruff format ."
 check = "task lint && task test"
+generate-key = "python -m app.crypto"
 run = "python -m app"
 

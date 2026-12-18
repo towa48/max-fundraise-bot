@@ -76,7 +76,7 @@ uv run task run
 криптографически случайным образом один раз и храните в `.env`:
 
 ```powershell
-python -c "from app.crypto import generate_encryption_key; print(generate_encryption_key())"
+uv run task generate-key
 ```
 
 Ключ должен оставаться неизменным: при его смене ранее сохранённые имена
