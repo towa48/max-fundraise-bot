@@ -16,6 +16,7 @@
     "error_closed": "fundraiser is already closed",
     "error_active": "fundraiser is already active",
     "generic_error": "Error: {error}.",
+    "error_user_not_in_chat": "user is not a member of this chat",
     "chat_not_allowed": "This group is not allowed to use the bot."
   },
   "validate": {

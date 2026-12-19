@@ -16,6 +16,7 @@
     "error_closed": "сбор уже закрыт",
     "error_active": "сбор уже активен",
     "generic_error": "Ошибка: {error}.",
+    "error_user_not_in_chat": "пользователь не состоит в этом чате",
     "chat_not_allowed": "В данной группе запрещено использовать бота."
   },
   "validate": {

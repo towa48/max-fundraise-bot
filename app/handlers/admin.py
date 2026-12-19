@@ -109,8 +109,7 @@ def register_admin_handlers(context: HandlerContext) -> None:
             return
         try:
             treasurer_id = int(argument[1])
-            treasurer = User.get_by_id(treasurer_id)
-        except (IndexError, ValueError, User.DoesNotExist) as error:
+        except (IndexError, ValueError) as error:
             await context.reply(
                 event,
                 context.error_text(
@@ -122,6 +121,42 @@ def register_admin_handlers(context: HandlerContext) -> None:
                 ),
             )
             return
+        member = None
+        marker = None
+        while True:
+            page = await event.bot.get_chat_members(
+                chat_id=event.message.recipient.chat_id,
+                marker=marker,
+                count=100,
+            )
+            member = next(
+                (
+                    candidate
+                    for candidate in page.members
+                    if candidate.user_id == treasurer_id and not candidate.is_bot
+                ),
+                None,
+            )
+            if member is not None or page.marker is None:
+                break
+            marker = page.marker
+        if member is None:
+            await context.reply(
+                event,
+                context.error_text(
+                    chat,
+                    "user_not_found",
+                    error=context.error(chat, ValueError("user_not_in_chat")),
+                ),
+            )
+            return
+        treasurer = get_or_create_user(
+            treasurer_id,
+            context.max_user_name(member, treasurer_id),
+            first_name=getattr(member, "first_name", None),
+            last_name=getattr(member, "last_name", None),
+            username=getattr(member, "username", None),
+        )
         assign_treasurer(chat, treasurer)
         await context.reply(
             event,
