@@ -36,6 +36,9 @@ def register_report_handlers(context: HandlerContext) -> None:
                     paid=item.paid_count,
                     people=people_count,
                     total=context.rubles(item.total_kopecks),
+                    description=(
+                        f" {item.fundraiser.description}" if item.fundraiser.description else ""
+                    ),
                 )
                 for item in items
             ]

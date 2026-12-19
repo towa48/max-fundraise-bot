@@ -52,6 +52,7 @@ def register_user_handlers(context: HandlerContext) -> None:
                 "my_payment",
                 number=fund.number,
                 title=fund.title,
+                amount=context.rubles(fund.amount),
                 status=context.text(chat, "paid" if paid else "unpaid"),
             )
             for fund, paid in user_payments(user, chat)

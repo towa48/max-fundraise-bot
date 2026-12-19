@@ -43,6 +43,7 @@ def _active_report(chat: Chat) -> str:
             paid=item.paid_count,
             people=people_count,
             total=_rubles(item.total_kopecks),
+            description=f" {item.fundraiser.description}" if item.fundraiser.description else "",
         )
         for item in items
     ]
@@ -143,6 +144,7 @@ def run(settings: Settings) -> None:
                         "my_payment",
                         number=fund.number,
                         title=fund.title,
+                        amount=_rubles(fund.amount),
                         status=translate(chat, "paid" if paid else "unpaid"),
                     )
                     for fund, paid in user_payments(user, chat)

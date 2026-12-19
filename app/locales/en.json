@@ -56,13 +56,13 @@
   },
   "active_empty": "There are no active fundraisers.",
   "fundraiser": "#{number} 💰 {title} — {amount} per person, 🧑‍🤝‍🧑 paid {paid} of {people}, collected {total}{description}",
-  "report_line": "#{number} 💰 {title}: {amount} per person, 🧑‍🤝‍🧑 paid {paid} of {people}, collected {total}",
+  "report_line": "#{number} 💰 {title}: {amount} per person, 🧑‍🤝‍🧑 paid {paid} of {people}, collected {total}.{description}",
   "list_line": "#{number} {title} — {paid} payments, 💰 {total}",
   "archive_line": {
     "one": "#{number} {title} - {paid} paid, collected 💰 {total}",
     "other": "#{number} {title} - {paid} paid, collected 💰 {total}"
   },
-  "my_payment": "#{number} {title}: {status}",
+  "my_payment": "#{number} {title}, {amount}: {status}",
   "paid": "✅",
   "unpaid": "❌",
   "fundraisers_empty": "There are no fundraisers.",

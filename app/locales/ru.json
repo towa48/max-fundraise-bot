@@ -58,7 +58,7 @@
   },
   "active_empty": "Активных сборов пока нет.",
   "fundraiser": "#{number} 💰 {title} — собираем по {amount}, 🧑‍🤝‍🧑 сдали {paid} из {people}, собрано {total}{description}",
-  "report_line": "#{number} 💰 {title}: собираем по {amount}, 🧑‍🤝‍🧑 сдали {paid} из {people}, собрано {total}",
+  "report_line": "#{number} 💰 {title}: собираем по {amount}, 🧑‍🤝‍🧑 сдали {paid} из {people}, собрано {total}.{description}",
   "list_line": "#{number} {title} — {paid} оплат, 💰 {total}",
   "archive_line": {
     "one": "#{number} {title} - {paid} сдал, собрали 💰 {total}",
@@ -66,7 +66,7 @@
     "many": "#{number} {title} - {paid} сдали, собрали 💰 {total}",
     "other": "#{number} {title} - {paid} сдали, собрали 💰 {total}"
   },
-  "my_payment": "#{number} {title}: {status}",
+  "my_payment": "#{number} {title}, {amount}: {status}",
   "paid": "✅",
   "unpaid": "❌",
   "fundraisers_empty": "Сборов пока нет.",
