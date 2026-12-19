@@ -1,5 +1,8 @@
 # Макс — бот общих сборов
 
+[![Docker build](https://github.com/towa48/max-fundraise-bot/actions/workflows/docker.yml/badge.svg)](https://github.com/towa48/max-fundraise-bot/actions/workflows/docker.yml)
+[![CI](https://github.com/towa48/max-fundraise-bot/actions/workflows/ci.yml/badge.svg)](https://github.com/towa48/max-fundraise-bot/actions/workflows/ci.yml)
+
 Чат-бот для MAX, который помогает вести несколько параллельных сборов на общие нужды
 и отмечать оплату каждого участника отдельно по каждому сбору. Сборы привязаны к чату:
 бот сохраняет название и уникальный ID чата, а номера сборов начинаются с `#1`
