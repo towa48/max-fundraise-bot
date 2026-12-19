@@ -144,7 +144,8 @@ def register_user_handlers(context: HandlerContext) -> None:
         user_id, sender_name = context.sender(event)
         user = get_or_create_user(user_id, sender_name)
         arguments = event.message.body.text.split(maxsplit=1)
-        if len(arguments) == 1:
+        name = arguments[1].strip() if len(arguments) > 1 else ""
+        if not name or name.casefold() in {"/имя", "имя"}:
             await context.reply(
                 event,
                 context.text(
@@ -154,7 +155,6 @@ def register_user_handlers(context: HandlerContext) -> None:
                 ),
             )
             return
-        name = arguments[1]
         try:
             chat_user_name = set_user_name(chat, user, name)
         except ValueError as error:
