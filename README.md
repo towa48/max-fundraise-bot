@@ -56,23 +56,26 @@
 
 ## Регистрация команд
 
-Для регистрации команд бота задайте в PowerShell переменную `$env:MAX_BOT_TOKEN`
+Для регистрации команд бота задайте в Git Bash переменную `MAX_BOT_TOKEN`
 со значением токена бота и выполните:
 
-```powershell
-curl -X PATCH "https://platform-api2.max.ru/me/commands" `
-  -H "Authorization: $env:MAX_BOT_TOKEN" `
-  -H "Content-Type: application/json" `
-  -d '{
-    "commands": [
-      {"name": "старт", "description": "Назначить себя администратором чата"},
-      {"name": "сборы", "description": "Показать активные сборы"},
-      {"name": "мои", "description": "Показать мои отметки по сборам"},
-      {"name": "оплатил", "description": "Отметить или снять оплату по ID сбора"},
-      {"name": "имя", "description": "Задать имя для отчетов"},
-      {"name": "помощь", "description": "Показать справку по командам"}
-    ]
-  }'
+```bash
+export MAX_BOT_TOKEN="ваш токен"
+
+curl -X PATCH "https://platform-api2.max.ru/me/commands" \
+  -H "Authorization: ${MAX_BOT_TOKEN}" \
+  -H "Content-Type: application/json" \
+  --data-binary @- <<'JSON'
+{
+  "commands": [
+    {"name": "сборы", "description": "Показать активные сборы"},
+    {"name": "мои", "description": "Показать мои отметки по сборам"},
+    {"name": "оплатил", "description": "Отметить или снять оплату по ID сбора"},
+    {"name": "имя", "description": "Задать имя для отчетов"},
+    {"name": "помощь", "description": "Показать справку по командам"}
+  ]
+}
+JSON
 ```
 
 Названия команд в запросе передаются без начального символа `/`.
@@ -261,11 +264,3 @@ SQL-файл с остановленным контейнером и предв�
 создания и запросит подтверждение.
 При восстановлении
 сохраненные оплаты и собранные суммы не удаляются.
-
-## Регистрация команд
-
-Для регистрации команд бота выполните:
-
-```powershell
-curl -X PATCH "https://platform-api2.max.ru/me/commands"
-```
