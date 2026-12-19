@@ -39,6 +39,8 @@ jobs:
         uses: docker/metadata-action@v5
         with:
           images: ghcr.io/towa48/max-fundraise-bot
+          tags: |
+            type=raw,value=latest,enable=${{ github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main') }}
 
       - name: Build and publish Docker image
         uses: docker/build-push-action@v6

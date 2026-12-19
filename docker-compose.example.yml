@@ -1,6 +1,6 @@
 services:
   bot:
-    image: ghcr.io/towa48/max-fundraise-bot
+    image: ghcr.io/towa48/max-fundraise-bot:latest
     env_file:
       - .env
     environment:
