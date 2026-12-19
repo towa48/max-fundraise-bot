@@ -76,47 +76,6 @@ uv sync
 uv run task run
 ```
 
-## Запуск в Docker
-
-Скопируйте `.env.example` в `.env`, заполните `MAX_BOT_TOKEN`, `ADMIN_IDS` и
-`ENCRYPTION_KEY`, затем запустите бота:
-
-```powershell
-docker compose -f docker-compose.example.yml up --build -d
-```
-
-SQLite-база будет сохраняться в `data/max_fundraise.sqlite3`. Остановить контейнер:
-
-```powershell
-docker compose -f docker-compose.example.yml down
-```
-
-GitHub Actions автоматически собирает Docker-образ `ghcr.io/towa48/max-fundraise-bot`
-для `linux/amd64` и `linux/arm64`. При push в репозиторий образ публикуется в
-GitHub Container Registry (GHCR).
-
-`ENCRYPTION_KEY` — секретный AES-256 ключ в URL-safe Base64. Сгенерируйте его
-криптографически случайным образом один раз и храните в `.env`:
-
-```powershell
-uv run task generate-key
-```
-
-Ключ должен оставаться неизменным: при его смене ранее сохранённые зашифрованные
-значения расшифровать будет невозможно. ID пользователей остаются открытыми,
-а имена пользователей, чат-зависимые имена участников и описания сборов хранятся
-в базе в виде AES-256-GCM шифротекста с новым 12-байтным nonce для каждого значения.
-
-Для экспорта базы данных в SQL-скрипт выполните:
-
-```powershell
-uv run task export-db
-```
-
-Файл сохранится в текущей директории под именем
-`db_YYYYMMDD_HHMMSS.sql`. Зашифрованные значения останутся зашифрованными
-в SQL-экспорте.
-
 Для запуска без MAX в консольном режиме задайте `APP_ENV=development`. Токен MAX
 в этом режиме не требуется:
 
@@ -136,6 +95,53 @@ uv run task check
 
 `taskipy` подключен как task-runner для команд `task run`, `task test`, `task lint`
 и `task check`.
+
+## Запуск в Docker
+
+Скопируйте `.env.example` в `.env`, заполните `MAX_BOT_TOKEN`, `ADMIN_IDS` и
+`ENCRYPTION_KEY`, затем запустите бота:
+
+```powershell
+docker compose -f docker-compose.example.yml up --build -d
+```
+
+SQLite-база будет сохраняться в `data/max_fundraise.sqlite3`. Остановить контейнер:
+
+```powershell
+docker compose -f docker-compose.example.yml down
+```
+
+## CICD
+
+GitHub Actions автоматически собирает Docker-образ `ghcr.io/towa48/max-fundraise-bot`
+для `linux/amd64` и `linux/arm64`. При push в репозиторий образ публикуется в
+GitHub Container Registry (GHCR).
+
+## Encryption
+
+Данные пользователя и описание сбора сохраняются в базу зашифрованными в целях безопасности персональных данных.
+
+`ENCRYPTION_KEY` — секретный AES-256 ключ в URL-safe Base64. Сгенерируйте его
+криптографически случайным образом один раз и храните в `.env`:
+
+```powershell
+uv run task generate-key
+```
+
+Ключ должен оставаться неизменным: при его смене ранее сохранённые зашифрованные
+значения расшифровать будет невозможно. Имена пользователей, чат-зависимые имена участников и описания сборов хранятся в базе в виде AES-256-GCM шифротекста с новым 12-байтным nonce для каждого значения.
+
+## Экспорт и бекап БД
+
+Для экспорта базы данных в SQL-скрипт выполните:
+
+```powershell
+uv run task export-db
+```
+
+Файл сохранится в текущей директории под именем
+`db_YYYYMMDD_HHMMSS.sql`. Зашифрованные значения останутся зашифрованными
+в SQL-экспорте.
 
 ## Автоматические поздравления
 
