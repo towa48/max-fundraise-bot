@@ -1,8 +1,9 @@
-from maxapi.types import Command, MessageCreated
+from maxapi.types import ButtonsPayload, CallbackButton, Command, MessageCallback, MessageCreated
 
 from ..database import Fundraiser
 from ..services import (
     active_fundraisers,
+    get_or_create_chat,
     get_or_create_user,
     set_payment,
     set_user_name,
@@ -14,6 +15,36 @@ from .common import HandlerContext
 
 def register_user_handlers(context: HandlerContext) -> None:
     dispatcher = context.dispatcher
+
+    def payment_view(chat, user):
+        items = user_payments(user, chat)
+        lines = [
+            context.text(
+                chat,
+                "my_payment",
+                number=fund.number,
+                title=fund.title,
+                amount=context.rubles(fund.amount),
+                status=context.text(chat, "paid" if paid else "unpaid"),
+            )
+            for fund, paid in items
+        ]
+        buttons = [
+            [
+                CallbackButton(
+                    text=context.text(
+                        chat,
+                        "payment_unmark_button" if paid else "payment_mark_button",
+                    ),
+                    payload=f"payment:{fund.number}",
+                )
+            ]
+            for fund, paid in items
+        ]
+        return (
+            "\n".join(lines) if lines else context.text(chat, "fundraisers_empty"),
+            [ButtonsPayload(buttons=buttons).pack()] if buttons else [],
+        )
 
     @dispatcher.message_created(Command("сборы"))
     async def list_active(event: MessageCreated) -> None:
@@ -46,21 +77,46 @@ def register_user_handlers(context: HandlerContext) -> None:
         chat = await context.chat(event)
         user_id, name = context.sender(event)
         user = get_or_create_user(user_id, name)
-        items = [
-            context.text(
-                chat,
-                "my_payment",
-                number=fund.number,
-                title=fund.title,
-                amount=context.rubles(fund.amount),
-                status=context.text(chat, "paid" if paid else "unpaid"),
-            )
-            for fund, paid in user_payments(user, chat)
-        ]
-        await context.reply(
-            event,
-            "\n".join(items) if items else context.text(chat, "fundraisers_empty"),
+        text, attachments = payment_view(chat, user)
+        await event.message.answer(text, attachments=attachments)
+
+    @dispatcher.message_callback()
+    async def toggle_payment_callback(event: MessageCallback) -> None:
+        if event.message is None:
+            return
+        payload = event.callback.payload or ""
+        if not payload.startswith("payment:"):
+            return
+        try:
+            fundraiser_number = int(payload.removeprefix("payment:"))
+        except ValueError:
+            return
+        chat_id = event.message.recipient.chat_id
+        chat_info = await event.bot.get_chat_by_id(chat_id)
+        chat = get_or_create_chat(chat_id, chat_info.title or str(chat_id))
+        user_id = event.callback.user.user_id
+        user = get_or_create_user(
+            user_id,
+            context.max_user_name(event.callback.user, user_id),
         )
+        try:
+            fundraiser = Fundraiser.get(
+                Fundraiser.chat == chat,
+                Fundraiser.number == fundraiser_number,
+                Fundraiser.is_active,
+            )
+            set_payment(user, fundraiser)
+        except (Fundraiser.DoesNotExist, ValueError) as error:
+            await event.answer(
+                notification=context.error_text(
+                    chat,
+                    "payment_error",
+                    error=context.error(chat, error),
+                )
+            )
+            return
+        text, attachments = payment_view(chat, user)
+        await event.answer(new_text=text, attachments=attachments)
 
     @dispatcher.message_created(Command("помощь"))
     async def help_command(event: MessageCreated) -> None:
