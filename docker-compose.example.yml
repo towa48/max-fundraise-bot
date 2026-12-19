@@ -1,0 +1,13 @@
+services:
+  bot:
+    image: ghcr.io/towa48/max-fundraise-bot
+    build:
+      context: .
+    env_file:
+      - .env
+    environment:
+      APP_ENV: production
+      DATABASE_PATH: /app/data/max_fundraise.sqlite3
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped

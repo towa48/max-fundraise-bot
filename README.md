@@ -73,6 +73,25 @@ uv sync
 uv run task run
 ```
 
+## Запуск в Docker
+
+Скопируйте `.env.example` в `.env`, заполните `MAX_BOT_TOKEN`, `ADMIN_IDS` и
+`ENCRYPTION_KEY`, затем запустите бота:
+
+```powershell
+docker compose -f docker-compose.example.yml up --build -d
+```
+
+SQLite-база будет сохраняться в `data/max_fundraise.sqlite3`. Остановить контейнер:
+
+```powershell
+docker compose -f docker-compose.example.yml down
+```
+
+GitHub Actions автоматически собирает Docker-образ `ghcr.io/towa48/max-fundraise-bot`
+для `linux/amd64` и `linux/arm64`. При push в репозиторий образ публикуется в
+GitHub Container Registry (GHCR).
+
 `ENCRYPTION_KEY` — секретный AES-256 ключ в URL-safe Base64. Сгенерируйте его
 криптографически случайным образом один раз и храните в `.env`:
 
@@ -128,9 +147,11 @@ uv run task check
 Время указано по Москве. Для отправки поздравлений production-процесс бота должен
 быть запущен в момент срабатывания соответствующей задачи. Даты Масленицы и Пасхи
 рассчитываются автоматически для каждого года.
+
 Тексты поздравлений настраиваются в блоке `greetings` файлов
 [app/locales/ru.json](app/locales/ru.json) и [app/locales/en.json](app/locales/en.json);
-для 8 Марта бот случайно выбирает один из нескольких вариантов.
+
+Для всех поздравлений бот случайно выбирает один из нескольких вариантов.
 
 ## Формат создания сбора
 
@@ -187,4 +208,3 @@ uv run task check
 создания и запросит подтверждение.
 При восстановлении
 сохраненные оплаты и собранные суммы не удаляются.
-
