@@ -83,11 +83,12 @@ class HandlerContext:
 
     @staticmethod
     async def chat_people_count(event: MessageCreated) -> int:
+        chat_id = event.message.recipient.chat_id
         total = 0
         marker = None
         while True:
             page = await event.bot.get_chat_members(
-                chat_id=event.chat_id,
+                chat_id=chat_id,
                 marker=marker,
                 count=100,
             )
@@ -98,8 +99,9 @@ class HandlerContext:
 
     @staticmethod
     async def chat(event: MessageCreated) -> Chat:
-        chat = await event.bot.get_chat_by_id(event.chat_id)
-        return get_or_create_chat(event.chat_id, chat.title or str(event.chat_id))
+        chat_id = event.message.recipient.chat_id
+        chat = await event.bot.get_chat_by_id(chat_id)
+        return get_or_create_chat(chat_id, chat.title or str(chat_id))
 
 
 class ChatAccessMiddleware(BaseMiddleware):

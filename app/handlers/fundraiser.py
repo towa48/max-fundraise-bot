@@ -27,7 +27,7 @@ def register_fundraiser_handlers(context: HandlerContext) -> None:
             return
         description = f"\n{fundraiser.description}" if fundraiser.description else ""
         await event.bot.send_message(
-            chat_id=event.chat_id,
+            chat_id=event.message.recipient.chat_id,
             text=context.text(
                 chat,
                 "new_fundraiser",

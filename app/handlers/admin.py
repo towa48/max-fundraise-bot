@@ -38,7 +38,7 @@ def register_admin_handlers(context: HandlerContext) -> None:
         marker = None
         while True:
             page = await event.bot.get_chat_members(
-                chat_id=event.chat_id,
+                chat_id=event.message.recipient.chat_id,
                 marker=marker,
                 count=100,
             )
