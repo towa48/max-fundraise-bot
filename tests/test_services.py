@@ -5,7 +5,7 @@ import pytest
 
 from app.crypto import configure_encryption
 from app.database import ChatAdmin, Fundraiser, Payment, User, database, initialize_database
-from app.locales import translate
+from app.locales import translate, translate_plural
 from app.scheduler import (
     MOSCOW_TIMEZONE,
     create_scheduler,
@@ -64,6 +64,24 @@ def test_chat_language_defaults_to_russian_and_is_independent():
         == "This command is available only to an administrator."
     )
     assert translate(english_chat, "active_empty") == ("There are no active fundraisers.")
+
+
+@pytest.mark.parametrize(
+    ("count", "expected"),
+    ((1, "сдал"), (2, "сдали"), (5, "сдали"), (21, "сдал")),
+)
+def test_archive_line_uses_russian_plural_rules(count: int, expected: str):
+    chat = get_or_create_chat(100, "Чат")
+
+    assert expected in translate_plural(
+        chat,
+        "archive_line",
+        count,
+        number=1,
+        title="НГ",
+        paid=count,
+        total="100 ₽",
+    )
 
 
 def test_user_display_name_is_custom_and_survives_real_name_updates():

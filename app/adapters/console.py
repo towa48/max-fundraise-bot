@@ -2,7 +2,7 @@ from decimal import Decimal, InvalidOperation
 
 from ..config import Settings
 from ..database import Chat, Fundraiser, User
-from ..locales import error_text, translate
+from ..locales import error_text, translate, translate_plural
 from ..services import (
     active_fundraisers,
     appoint_chat_admin,
@@ -196,9 +196,10 @@ def run(settings: Settings) -> None:
                 items = archived_fundraisers(chat)
                 print(
                     "\n".join(
-                        translate(
+                        translate_plural(
                             chat,
                             "archive_line",
+                            item.paid_count,
                             number=item.fundraiser.number,
                             title=item.fundraiser.title,
                             paid=item.paid_count,

@@ -7,6 +7,7 @@ from maxapi.types import (
 )
 
 from ..database import Fundraiser
+from ..locales import translate_plural
 from ..services import (
     archived_fundraisers,
     close_fundraiser,
@@ -115,9 +116,10 @@ def register_archive_handlers(context: HandlerContext) -> None:
             await context.reply(event, context.text(chat, "archive_empty"))
             return
         lines = [
-            context.text(
+            translate_plural(
                 chat,
                 "archive_line",
+                item.paid_count,
                 number=item.fundraiser.number,
                 title=item.fundraiser.title,
                 paid=item.paid_count,
