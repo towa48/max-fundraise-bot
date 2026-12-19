@@ -15,7 +15,8 @@
     "admin_already_assigned": "Администратор для этого чата уже назначен.",
     "error_closed": "сбор уже закрыт",
     "error_active": "сбор уже активен",
-    "generic_error": "Ошибка: {error}."
+    "generic_error": "Ошибка: {error}.",
+    "chat_not_allowed": "В данной группе запрещено использовать бота."
   },
   "validate": {
     "create_format": "Формат: /создать Название | сумма в рублях | описание",

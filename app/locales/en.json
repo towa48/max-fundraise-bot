@@ -15,7 +15,8 @@
     "admin_already_assigned": "An administrator for this chat has already been assigned.",
     "error_closed": "fundraiser is already closed",
     "error_active": "fundraiser is already active",
-    "generic_error": "Error: {error}."
+    "generic_error": "Error: {error}.",
+    "chat_not_allowed": "This group is not allowed to use the bot."
   },
   "validate": {
     "create_format": "Format: /создать Name | amount in rubles | description",

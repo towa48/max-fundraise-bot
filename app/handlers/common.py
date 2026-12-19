@@ -1,7 +1,9 @@
 from dataclasses import dataclass
 
 from maxapi import Dispatcher
+from maxapi.filters.middleware import BaseMiddleware, HandlerCallable
 from maxapi.types import MessageCreated
+from maxapi.types.updates import UpdateUnion
 
 from ..config import Settings
 from ..database import Chat, ChatAdmin, User
@@ -98,3 +100,25 @@ class HandlerContext:
     async def chat(event: MessageCreated) -> Chat:
         chat = await event.bot.get_chat_by_id(event.chat_id)
         return get_or_create_chat(event.chat_id, chat.title or str(event.chat_id))
+
+
+class ChatAccessMiddleware(BaseMiddleware):
+    def __init__(self, settings: Settings) -> None:
+        self.allowed_chats = settings.allowed_chats
+
+    async def __call__(
+        self,
+        handler: HandlerCallable,
+        event_object: UpdateUnion,
+        data: dict[str, object],
+    ) -> object:
+        chat_id, _ = event_object.get_ids()
+        if not self.allowed_chats or chat_id in self.allowed_chats:
+            return await handler(event_object, data)
+        if chat_id is None:
+            return None
+        message = getattr(event_object, "message", None)
+        if message is not None:
+            chat = get_or_create_chat(chat_id, str(chat_id))
+            await message.answer(translate(chat, "chat_not_allowed", group="errors"))
+        return None
