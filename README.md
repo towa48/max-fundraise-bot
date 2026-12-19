@@ -143,6 +143,20 @@ uv run task export-db
 `db_YYYYMMDD_HHMMSS.sql`. Зашифрованные значения останутся зашифрованными
 в SQL-экспорте.
 
+Для экспорта базы через Docker-образ создайте каталог для резервных копий и
+запустите команду внутри одноразового контейнера:
+
+```powershell
+mkdir -p ./backups
+docker compose -f docker-compose.example.yml run --rm `
+  -v "${PWD}\backups:/app/backups" `
+  bot uv run --frozen --no-dev python -c "from pathlib import Path; from app.config import Settings; from app.export_database import export_database; print(export_database(Settings().database_path, Path('/app/backups')))"
+```
+
+SQL-файл появится в каталоге `backups` на хосте. Для восстановления используйте
+SQL-файл с остановленным контейнером и предварительно сохраните текущий файл
+`data/max_fundraise.sqlite3`.
+
 ## Автоматические поздравления
 
 Бот автоматически поздравляет все зарегистрированные чаты:
