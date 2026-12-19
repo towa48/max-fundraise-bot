@@ -29,7 +29,7 @@ def register_user_handlers(context: HandlerContext) -> None:
                     "fundraiser",
                     number=fund.number,
                     title=fund.title,
-                    amount=context.rubles(fund.target_kopecks),
+                    amount=context.rubles(fund.amount),
                     paid=item.paid_count,
                     people=people_count,
                     total=context.rubles(item.total_kopecks),

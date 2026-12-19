@@ -11,7 +11,7 @@ class Fundraiser(BaseEntity):
     number = IntegerField()
     title = CharField()
     description = CharField(default="")
-    target_kopecks = IntegerField()
+    amount = IntegerField()
     chat = ForeignKeyField(Chat, backref="fundraisers")
     creator = ForeignKeyField(User, backref="created_fundraisers")
     is_active = BooleanField(default=True)

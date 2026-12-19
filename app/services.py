@@ -144,11 +144,11 @@ def chat_treasurers(chat: Chat) -> list[User]:
 
 
 def create_fundraiser(
-    chat: Chat, creator: User, title: str, target_kopecks: int, description: str = ""
+    chat: Chat, creator: User, title: str, amount_kopecks: int, description: str = ""
 ) -> Fundraiser:
     if not title.strip():
         raise ValueError("title_empty")
-    if target_kopecks <= 0:
+    if amount_kopecks <= 0:
         raise ValueError("amount_invalid")
     with Fundraiser._meta.database.atomic():
         last_number = (
@@ -162,7 +162,7 @@ def create_fundraiser(
             number=number,
             title=title.strip(),
             description=description.strip(),
-            target_kopecks=target_kopecks,
+            amount=amount_kopecks,
             chat=chat,
             creator=creator,
         )
@@ -179,7 +179,6 @@ def set_payment(user: User, fundraiser: Fundraiser) -> bool:
     payment, created = Payment.get_or_create(
         user=user,
         fundraiser=fundraiser,
-        defaults={"amount_kopecks": fundraiser.target_kopecks},
     )
     if not created:
         payment.delete_instance()
@@ -221,7 +220,7 @@ def active_fundraisers(chat: Chat) -> list[FundraiserStats]:
             FundraiserStats(
                 fundraiser,
                 payments.count(),
-                sum(payment.amount_kopecks for payment in payments),
+                payments.count() * fundraiser.amount,
             )
         )
     return result
@@ -237,7 +236,7 @@ def fundraiser_stats(chat: Chat) -> list[FundraiserStats]:
             FundraiserStats(
                 fundraiser,
                 payments.count(),
-                sum(payment.amount_kopecks for payment in payments),
+                payments.count() * fundraiser.amount,
             )
         )
     return result
@@ -251,7 +250,7 @@ def archived_fundraisers(chat: Chat) -> list[FundraiserStats]:
             FundraiserStats(
                 fundraiser,
                 payments.count(),
-                sum(payment.amount_kopecks for payment in payments),
+                payments.count() * fundraiser.amount,
             )
         )
     return result
@@ -268,7 +267,7 @@ def fundraiser_report(chat: Chat, number: int) -> FundraiserReport:
     return FundraiserReport(
         fundraiser=fundraiser,
         paid_count=len(payments),
-        total_kopecks=sum(payment.amount_kopecks for payment in payments),
+        total_kopecks=len(payments) * fundraiser.amount,
         paid_users=[payment.user for payment in payments],
         paid_entries=[(payment.user, payment.paid_at) for payment in payments],
     )

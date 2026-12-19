@@ -33,7 +33,7 @@ def register_fundraiser_handlers(context: HandlerContext) -> None:
                 "new_fundraiser",
                 number=fundraiser.number,
                 title=fundraiser.title,
-                amount=context.rubles(fundraiser.target_kopecks),
+                amount=context.rubles(fundraiser.amount),
                 description=description,
             ),
         )

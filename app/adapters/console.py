@@ -39,7 +39,7 @@ def _active_report(chat: Chat) -> str:
             "report_line",
             number=item.fundraiser.number,
             title=item.fundraiser.title,
-            amount=_rubles(item.fundraiser.target_kopecks),
+            amount=_rubles(item.fundraiser.amount),
             paid=item.paid_count,
             people=people_count,
             total=_rubles(item.total_kopecks),
@@ -65,7 +65,7 @@ def _format_report(chat: Chat, fundraiser_id: int) -> str:
         "report_one",
         number=report.fundraiser.number,
         title=report.fundraiser.title,
-        amount=_rubles(report.fundraiser.target_kopecks),
+        amount=_rubles(report.fundraiser.amount),
         paid=report.paid_count,
         people=people_count,
         total=_rubles(report.total_kopecks),
@@ -174,7 +174,7 @@ def run(settings: Settings) -> None:
                         "new_fundraiser",
                         number=fund.number,
                         title=fund.title,
-                        amount=_rubles(fund.target_kopecks),
+                        amount=_rubles(fund.amount),
                         description=description_text,
                     )
                 )
