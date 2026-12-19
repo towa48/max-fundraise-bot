@@ -51,7 +51,7 @@ def register_admin_handlers(context: HandlerContext) -> None:
             context.text(
                 chat,
                 "chat_participant",
-                name=member.name or str(member.user_id),
+                name=context.max_user_name(member, member.user_id),
                 id=member.user_id,
             )
             for member in members
@@ -144,7 +144,7 @@ def register_admin_handlers(context: HandlerContext) -> None:
         chat = get_or_create_chat(chat_id, chat_info.title or str(chat_id))
         admin = get_or_create_user(
             event.callback.user.user_id,
-            event.callback.user.name or str(event.callback.user.user_id),
+            context.max_user_name(event.callback.user, event.callback.user.user_id),
         )
         if not context.is_admin(chat, admin):
             await event.answer(notification=context.error_text(chat, "admin_only"))

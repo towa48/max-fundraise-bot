@@ -183,7 +183,7 @@ def register_archive_handlers(context: HandlerContext) -> None:
             return
         user = get_or_create_user(
             event.callback.user.user_id,
-            event.callback.user.name or str(event.callback.user.user_id),
+            context.max_user_name(event.callback.user, event.callback.user.user_id),
         )
         if not context.is_manager(chat, user):
             await event.answer(notification=context.error_text(chat, "manager_only"))

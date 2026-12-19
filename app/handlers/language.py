@@ -46,7 +46,10 @@ def register_language_handlers(context: HandlerContext) -> None:
         if not payload.startswith("language:"):
             return
         user_id = event.callback.user.user_id
-        user = get_or_create_user(user_id, event.callback.user.name or str(user_id))
+        user = get_or_create_user(
+            user_id,
+            context.max_user_name(event.callback.user, user_id),
+        )
         if not context.is_admin(chat, user):
             await event.answer(notification=translate(chat, "admin_only", group="errors"))
             return

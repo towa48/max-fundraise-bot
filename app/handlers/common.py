@@ -48,6 +48,15 @@ class HandlerContext:
         )
 
     @staticmethod
+    def max_user_name(user: object, user_id: int) -> str:
+        first_name = getattr(user, "first_name", None)
+        last_name = getattr(user, "last_name", None)
+        username = getattr(user, "username", None)
+        return " ".join(part for part in (first_name, last_name) if part) or username or str(
+            user_id
+        )
+
+    @staticmethod
     def rubles(kopecks: int) -> str:
         return f"{kopecks / 100:.0f} ₽"
 
