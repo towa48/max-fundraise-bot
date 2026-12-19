@@ -180,9 +180,11 @@ def register_user_handlers(context: HandlerContext) -> None:
                 context.error_text(
                     chat,
                     "payment_error",
-                    error=context.error(chat, error)
-                    if error
-                    else context.validate(chat, "argument_required"),
+                    error=(
+                        context.validate(chat, "argument_required")
+                        if isinstance(error, IndexError)
+                        else context.error(chat, error)
+                    ),
                 ),
             )
             return

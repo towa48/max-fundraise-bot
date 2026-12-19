@@ -21,6 +21,7 @@
   },
   "validate": {
     "create_format": "Формат: /создать Название | сумма в рублях | описание",
+    "user_id_required": "укажите ID пользователя",
     "language_usage": "Формат: /язык.",
     "language_select": "Выберите язык:",
     "language_unsupported": "Неподдерживаемый язык. Доступны: ru, en.",

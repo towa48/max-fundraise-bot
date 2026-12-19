@@ -115,9 +115,11 @@ def register_admin_handlers(context: HandlerContext) -> None:
                 context.error_text(
                     chat,
                     "user_not_found",
-                    error=context.error(chat, error)
-                    if error
-                    else context.validate(chat, "argument_required"),
+                    error=(
+                        context.validate(chat, "user_id_required")
+                        if isinstance(error, IndexError)
+                        else context.error(chat, error)
+                    ),
                 ),
             )
             return
