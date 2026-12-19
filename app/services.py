@@ -47,20 +47,16 @@ def get_or_create_user(
         username = identity_username
     first_name = first_name if first_name is not None else name
     last_name = last_name or None
-    display_name = " ".join(part for part in (first_name, last_name) if part) or str(user_id)
+    first_name = first_name or str(user_id)
     user, created = User.get_or_create(
         id=user_id,
         defaults={
-            "name": name or display_name,
             "first_name": first_name,
             "last_name": last_name,
             "username": username,
         },
     )
     updates = {}
-    if name and user.name != name:
-        updates["name"] = name
-        user.name = name
     for field, value in (
         ("first_name", first_name),
         ("last_name", last_name),
@@ -109,11 +105,7 @@ def user_display_name(chat: Chat, user: User) -> str:
     )
     if chat_user_name:
         return chat_user_name.display_name
-    return (
-        " ".join(part for part in (user.last_name, user.first_name) if part)
-        or user.name
-        or str(user.id)
-    )
+    return " ".join(part for part in (user.last_name, user.first_name) if part) or str(user.id)
 
 
 def is_chat_admin(chat: Chat, user: User) -> bool:

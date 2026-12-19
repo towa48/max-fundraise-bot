@@ -41,7 +41,7 @@ def db(tmp_path: Path):
 
 
 def test_payment_is_toggled_and_report_counts_amount():
-    user = User.create(id=1, name="Анна")
+    user = User.create(id=1, first_name="Анна")
     chat = get_or_create_chat(100, "Чат")
     fund = create_fundraiser(chat, user, "Подарок", 150_000)
 
@@ -67,7 +67,7 @@ def test_chat_language_defaults_to_russian_and_is_independent():
 
 
 def test_user_display_name_is_custom_and_survives_real_name_updates():
-    user = User.create(id=1, name="Реальное имя")
+    user = User.create(id=1, first_name="Реальное", last_name="Имя")
 
     chat = get_or_create_chat(100, "Первый чат")
     other_chat = get_or_create_chat(200, "Второй чат")
@@ -77,8 +77,10 @@ def test_user_display_name_is_custom_and_survives_real_name_updates():
     assert user_display_name(chat, user) == "Имя в первом отчете"
     assert user_display_name(other_chat, user) == "Имя во втором отчете"
     updated = get_or_create_user(1, "Новое реальное имя")
-    assert updated.name == "Новое реальное имя"
-    stored_user_name = database.execute_sql("SELECT name FROM user WHERE id = 1").fetchone()[0]
+    assert updated.first_name == "Новое реальное имя"
+    stored_user_name = database.execute_sql("SELECT first_name FROM user WHERE id = 1").fetchone()[
+        0
+    ]
     stored_display_name = database.execute_sql(
         "SELECT display_name FROM chatusername WHERE user_id = 1 AND chat_id = 1"
     ).fetchone()[0]
@@ -99,7 +101,7 @@ def test_user_profile_fields_are_encrypted_and_report_name_uses_surname_first():
 
 
 def test_user_display_name_cannot_be_empty():
-    user = User.create(id=1, name="Реальное имя")
+    user = User.create(id=1, first_name="Реальное", last_name="Имя")
 
     chat = get_or_create_chat(100, "Чат")
     with pytest.raises(ValueError, match="user_name_empty"):
@@ -107,7 +109,7 @@ def test_user_display_name_cannot_be_empty():
 
 
 def test_closed_fundraiser_cannot_receive_payment():
-    user = User.create(id=1, name="Анна")
+    user = User.create(id=1, first_name="Анна")
     chat = get_or_create_chat(100, "Чат")
     fund = create_fundraiser(chat, user, "Подарок", 150_000)
     close_fundraiser(chat, fund.number)
@@ -117,7 +119,7 @@ def test_closed_fundraiser_cannot_receive_payment():
 
 
 def test_user_payments_excludes_closed_fundraisers():
-    user = User.create(id=1, name="Анна")
+    user = User.create(id=1, first_name="Анна")
     chat = get_or_create_chat(100, "Чат")
     active = create_fundraiser(chat, user, "Активный", 100)
     closed = create_fundraiser(chat, user, "Закрытый", 100)
@@ -176,8 +178,8 @@ def test_variable_holiday_dates():
 
 
 def test_delete_fundraiser_removes_fundraiser_and_payments():
-    creator = User.create(id=1, name="Анна")
-    payer = User.create(id=2, name="Борис")
+    creator = User.create(id=1, first_name="Анна")
+    payer = User.create(id=2, first_name="Борис")
     chat = get_or_create_chat(100, "Чат")
     fund = create_fundraiser(chat, creator, "Подарок", 150_000)
     set_payment(payer, fund)
@@ -191,8 +193,8 @@ def test_delete_fundraiser_removes_fundraiser_and_payments():
 
 
 def test_fundraiser_report_contains_paid_users_and_total():
-    creator = User.create(id=1, name="Анна")
-    payer = User.create(id=2, name="Борис")
+    creator = User.create(id=1, first_name="Анна")
+    payer = User.create(id=2, first_name="Борис")
     chat = get_or_create_chat(100, "Чат")
     fund = create_fundraiser(chat, creator, "Подарок", 150_000)
     set_payment(payer, fund)
@@ -201,13 +203,13 @@ def test_fundraiser_report_contains_paid_users_and_total():
 
     assert report.paid_count == 1
     assert report.total_kopecks == 150_000
-    assert [user.name for user in report.paid_users] == ["Борис"]
+    assert [user.first_name for user in report.paid_users] == ["Борис"]
 
 
 def test_fundraiser_report_contains_payment_dates():
-    creator = User.create(id=1, name="Анна")
-    payer = User.create(id=2, name="Борис")
-    other_payer = User.create(id=3, name="Вера")
+    creator = User.create(id=1, first_name="Анна")
+    payer = User.create(id=2, first_name="Борис")
+    other_payer = User.create(id=3, first_name="Вера")
     chat = get_or_create_chat(100, "Чат")
     fund = create_fundraiser(chat, creator, "Подарок", 150_000)
     set_payment(payer, fund)
@@ -227,8 +229,8 @@ def test_fundraiser_report_contains_payment_dates():
 
 
 def test_restore_fundraiser_keeps_existing_payments():
-    user = User.create(id=1, name="Анна")
-    payer = User.create(id=2, name="Борис")
+    user = User.create(id=1, first_name="Анна")
+    payer = User.create(id=2, first_name="Борис")
     chat = get_or_create_chat(100, "Чат")
     fund = create_fundraiser(chat, user, "Подарок", 150_000)
     set_payment(payer, fund)
@@ -243,7 +245,7 @@ def test_restore_fundraiser_keeps_existing_payments():
 
 
 def test_fundraiser_numbers_are_scoped_to_chat():
-    user = User.create(id=1, name="Анна")
+    user = User.create(id=1, first_name="Анна")
     first_chat = get_or_create_chat(100, "Первый чат")
     second_chat = get_or_create_chat(200, "Второй чат")
 
@@ -257,8 +259,8 @@ def test_fundraiser_numbers_are_scoped_to_chat():
 
 
 def test_treasurer_is_scoped_to_chat():
-    user = User.create(id=1, name="Анна")
-    second_user = User.create(id=2, name="Борис")
+    user = User.create(id=1, first_name="Анна")
+    second_user = User.create(id=2, first_name="Борис")
     first_chat = get_or_create_chat(100, "Первый чат")
     second_chat = get_or_create_chat(200, "Второй чат")
 
@@ -277,8 +279,8 @@ def test_treasurer_is_scoped_to_chat():
 
 
 def test_chat_admin_is_assigned_once_per_chat():
-    first_user = User.create(id=1, name="Анна")
-    second_user = User.create(id=2, name="Борис")
+    first_user = User.create(id=1, first_name="Анна")
+    second_user = User.create(id=2, first_name="Борис")
     first_chat = get_or_create_chat(100, "Первый чат")
     second_chat = get_or_create_chat(200, "Второй чат")
 

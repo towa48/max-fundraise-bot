@@ -123,7 +123,10 @@ def register_admin_handlers(context: HandlerContext) -> None:
             )
             return
         assign_treasurer(chat, treasurer)
-        await context.reply(event, context.text(chat, "treasurer_assigned", name=treasurer.name))
+        await context.reply(
+            event,
+            context.text(chat, "treasurer_assigned", name=user_display_name(chat, treasurer)),
+        )
 
     @context.dispatcher.message_callback()
     async def remove_treasurer_callback(event: MessageCallback) -> None:

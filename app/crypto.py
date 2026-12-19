@@ -45,23 +45,13 @@ def encrypt(value: str) -> str:
 
 def decrypt(value: str) -> str:
     if not value.startswith(VERSION_PREFIX):
-        return value
+        raise ValueError("Значение не является зашифрованным.")
     try:
         payload = base64.urlsafe_b64decode(value.removeprefix(VERSION_PREFIX))
         nonce, ciphertext = payload[:NONCE_SIZE], payload[NONCE_SIZE:]
         return AESGCM(_encryption_key()).decrypt(nonce, ciphertext, None).decode("utf-8")
     except (InvalidTag, ValueError, UnicodeError) as error:
         raise ValueError("Не удалось расшифровать значение.") from error
-
-
-def migrate_legacy_values(database, table: str, column: str) -> None:
-    rows = database.execute_sql(f'SELECT id, "{column}" FROM "{table}"').fetchall()
-    for row_id, value in rows:
-        if not value.startswith(VERSION_PREFIX):
-            database.execute_sql(
-                f'UPDATE "{table}" SET "{column}" = ? WHERE id = ?',
-                (encrypt(value), row_id),
-            )
 
 
 if __name__ == "__main__":
