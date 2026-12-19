@@ -19,6 +19,10 @@ from ..services import (
 )
 from ..services import restore_fundraiser as restore_fundraiser_service
 
+CONSOLE_USER_ID = 123456789012
+CONSOLE_FIRST_NAME = "Иван"
+CONSOLE_LAST_NAME = "Иванов"
+
 
 def _rubles(kopecks: int) -> str:
     return f"{kopecks / 100:.0f} ₽"
@@ -70,8 +74,12 @@ def _format_report(chat: Chat, fundraiser_id: int) -> str:
 
 
 def run(settings: Settings) -> None:
-    user_id = min(settings.administrator_ids) if settings.administrator_ids else 1
-    user = get_or_create_user(user_id, "Console user")
+    user = get_or_create_user(
+        CONSOLE_USER_ID,
+        f"{CONSOLE_FIRST_NAME} {CONSOLE_LAST_NAME}",
+        CONSOLE_FIRST_NAME,
+        CONSOLE_LAST_NAME,
+    )
     chat = get_or_create_chat(0, "Console chat")
     print(translate(chat, "console_started"))
     while True:
@@ -88,7 +96,19 @@ def run(settings: Settings) -> None:
             command, *arguments = text.split(maxsplit=1)
             argument = arguments[0] if arguments else ""
             if command == "/помощь":
-                print(translate(chat, "help"))
+                print(
+                    "\n\n".join(
+                        (
+                            translate(
+                                chat,
+                                "help_users_with_header",
+                                start=translate(chat, "start_command"),
+                            ),
+                            translate(chat, "help_treasurer"),
+                            translate(chat, "help_admin"),
+                        )
+                    )
+                )
             elif command == "/старт":
                 _, created = appoint_chat_admin(chat, user)
                 print(
@@ -97,6 +117,15 @@ def run(settings: Settings) -> None:
                     else translate(chat, "admin_already_assigned", group="errors")
                 )
             elif command == "/имя":
+                if not argument:
+                    print(
+                        translate(
+                            chat,
+                            "user_name_current",
+                            name=user_display_name(chat, user),
+                        )
+                    )
+                    continue
                 chat_user_name = set_user_name(chat, user, argument)
                 print(
                     translate(
@@ -153,7 +182,16 @@ def run(settings: Settings) -> None:
                 print(_active_report(chat) if not argument else _format_report(chat, int(argument)))
             elif command == "/закрыть":
                 fund = close_fundraiser(chat, int(argument))
-                print(translate(chat, "closed", number=fund.number))
+                report = fundraiser_report(chat, fund.number)
+                print(
+                    translate(
+                        chat,
+                        "closed",
+                        number=fund.number,
+                        title=fund.title,
+                        total=_rubles(report.total_kopecks),
+                    )
+                )
             elif command == "/архив":
                 items = archived_fundraisers(chat)
                 print(

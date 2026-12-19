@@ -11,6 +11,7 @@ from ..services import (
     archived_fundraisers,
     close_fundraiser,
     delete_fundraiser,
+    fundraiser_report,
     get_or_create_chat,
     get_or_create_user,
     restore_fundraiser,
@@ -89,7 +90,17 @@ def register_archive_handlers(context: HandlerContext) -> None:
                 ),
             )
             return
-        await context.reply(event, context.text(chat, "closed", number=fundraiser.number))
+        report = fundraiser_report(chat, fundraiser.number)
+        await context.reply(
+            event,
+            context.text(
+                chat,
+                "closed",
+                number=fundraiser.number,
+                title=fundraiser.title,
+                total=context.rubles(report.total_kopecks),
+            ),
+        )
 
     @context.dispatcher.message_created(Command("архив"))
     async def archive(event: MessageCreated) -> None:

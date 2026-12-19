@@ -6,6 +6,7 @@ from ..services import (
     get_or_create_user,
     set_payment,
     set_user_name,
+    user_display_name,
     user_payments,
 )
 from .common import HandlerContext
@@ -63,7 +64,22 @@ def register_user_handlers(context: HandlerContext) -> None:
     @dispatcher.message_created(Command("помощь"))
     async def help_command(event: MessageCreated) -> None:
         chat = await context.chat(event)
-        await context.reply(event, context.text(chat, "help"))
+        user_id, name = context.sender(event)
+        user = get_or_create_user(user_id, name)
+        is_admin = context.is_admin(chat, user)
+        is_treasurer = context.is_manager(chat, user) and not is_admin
+        show_start = not context.has_chat_admin(chat) or is_admin
+        users_help_key = "help_users_with_header" if is_admin or is_treasurer else "help_users"
+        help_text = context.text(
+            chat,
+            users_help_key,
+            start=context.text(chat, "start_command") if show_start else "",
+        )
+        if is_treasurer or is_admin:
+            help_text += f"\n\n{context.text(chat, 'help_treasurer')}"
+        if is_admin:
+            help_text += f"\n\n{context.text(chat, 'help_admin')}"
+        await context.reply(event, help_text)
 
     @dispatcher.message_created(Command("имя"))
     async def set_name(event: MessageCreated) -> None:
@@ -71,7 +87,17 @@ def register_user_handlers(context: HandlerContext) -> None:
         user_id, sender_name = context.sender(event)
         user = get_or_create_user(user_id, sender_name)
         arguments = event.message.body.text.split(maxsplit=1)
-        name = arguments[1] if len(arguments) > 1 else ""
+        if len(arguments) == 1:
+            await context.reply(
+                event,
+                context.text(
+                    chat,
+                    "user_name_current",
+                    name=user_display_name(chat, user),
+                ),
+            )
+            return
+        name = arguments[1]
         try:
             chat_user_name = set_user_name(chat, user, name)
         except ValueError as error:

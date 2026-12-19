@@ -14,6 +14,24 @@ from .entities import (
     database,
 )
 
+
+def _migrate_user_columns() -> None:
+    if User._meta.table_name not in database.get_tables():
+        return
+    columns = {column.name for column in database.get_columns(User._meta.table_name)}
+    for column in ("first_name", "last_name", "username"):
+        if column not in columns:
+            database.execute_sql(f"ALTER TABLE user ADD COLUMN {column} VARCHAR(255)")
+
+
+def _migrate_users_to_name_fields() -> None:
+    for user in User.select():
+        if user.first_name is not None:
+            continue
+        user.first_name = user.name
+        user.save(only=[User.first_name])
+
+
 __all__ = [
     "Chat",
     "ChatAdmin",
@@ -53,6 +71,7 @@ def _migrate_fundraisers_to_chat() -> None:
 def _migrate() -> None:
     _migrate_chat_language()
     _migrate_chat_treasurer()
+    _migrate_user_columns()
     if Fundraiser._meta.table_name not in database.get_tables():
         return
     columns = _legacy_fundraiser_columns()
@@ -114,5 +133,6 @@ def initialize_database(path: Path) -> None:
         [Chat, User, Fundraiser, ChatAdmin, ChatTreasurer, ChatUserName, Payment]
     )
     migrate_legacy_values(database, User._meta.table_name, "name")
+    _migrate_users_to_name_fields()
     migrate_legacy_values(database, ChatUserName._meta.table_name, "display_name")
     _create_indexes()

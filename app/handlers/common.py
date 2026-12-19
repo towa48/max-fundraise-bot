@@ -4,9 +4,24 @@ from maxapi import Dispatcher
 from maxapi.types import MessageCreated
 
 from ..config import Settings
-from ..database import Chat, User
+from ..database import Chat, ChatAdmin, User
 from ..locales import error_text, translate
 from ..services import get_or_create_chat, is_chat_admin, is_chat_treasurer
+
+
+class SenderIdentity(str):
+    def __new__(
+        cls,
+        display_name: str,
+        first_name: str,
+        last_name: str | None,
+        username: str | None,
+    ) -> "SenderIdentity":
+        value = super().__new__(cls, display_name)
+        value.first_name = first_name
+        value.last_name = last_name
+        value.username = username
+        return value
 
 
 @dataclass(frozen=True)
@@ -17,7 +32,18 @@ class HandlerContext:
     @staticmethod
     def sender(event: MessageCreated) -> tuple[int, str]:
         message_sender = event.message.sender
-        return int(message_sender.user_id), message_sender.name or str(message_sender.user_id)
+        first_name = getattr(message_sender, "first_name", None) or message_sender.name
+        last_name = getattr(message_sender, "last_name", None) or None
+        username = getattr(message_sender, "username", None) or None
+        display_name = " ".join(part for part in (first_name, last_name) if part) or str(
+            message_sender.user_id
+        )
+        return int(message_sender.user_id), SenderIdentity(
+            display_name,
+            first_name or str(message_sender.user_id),
+            last_name,
+            username,
+        )
 
     @staticmethod
     def rubles(kopecks: int) -> str:
@@ -28,6 +54,10 @@ class HandlerContext:
 
     def is_admin(self, chat: Chat, user: User) -> bool:
         return is_chat_admin(chat, user) or user.id in self.settings.administrator_ids
+
+    @staticmethod
+    def has_chat_admin(chat: Chat) -> bool:
+        return ChatAdmin.select().where(ChatAdmin.chat == chat).exists()
 
     @staticmethod
     async def reply(event: MessageCreated, text: str) -> None:

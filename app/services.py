@@ -28,11 +28,51 @@ class FundraiserReport:
     paid_entries: list[tuple[User, datetime]]
 
 
-def get_or_create_user(user_id: int, name: str) -> User:
-    user, created = User.get_or_create(id=user_id, defaults={"name": name or str(user_id)})
-    if not created and name and user.name != name:
-        User.update(name=name).where(User.id == user_id).execute()
+def get_or_create_user(
+    user_id: int,
+    name: str,
+    first_name: str | None = None,
+    last_name: str | None = None,
+    username: str | None = None,
+) -> User:
+    has_identity = hasattr(name, "username")
+    identity_first_name = getattr(name, "first_name", None)
+    identity_last_name = getattr(name, "last_name", None)
+    identity_username = getattr(name, "username", None)
+    if first_name is None:
+        first_name = identity_first_name or name
+    if last_name is None:
+        last_name = identity_last_name
+    if username is None and has_identity:
+        username = identity_username
+    first_name = first_name if first_name is not None else name
+    last_name = last_name or None
+    display_name = " ".join(part for part in (first_name, last_name) if part) or str(user_id)
+    user, created = User.get_or_create(
+        id=user_id,
+        defaults={
+            "name": name or display_name,
+            "first_name": first_name,
+            "last_name": last_name,
+            "username": username,
+        },
+    )
+    updates = {}
+    if name and user.name != name:
+        updates["name"] = name
         user.name = name
+    for field, value in (
+        ("first_name", first_name),
+        ("last_name", last_name),
+        ("username", username),
+    ):
+        if (value is not None or field == "username" and has_identity) and getattr(
+            user, field
+        ) != value:
+            updates[field] = value
+            setattr(user, field, value)
+    if updates:
+        User.update(updates).where(User.id == user_id).execute()
     return user
 
 
@@ -67,7 +107,13 @@ def user_display_name(chat: Chat, user: User) -> str:
         ChatUserName.chat == chat,
         ChatUserName.user == user,
     )
-    return chat_user_name.display_name if chat_user_name else user.name
+    if chat_user_name:
+        return chat_user_name.display_name
+    return (
+        " ".join(part for part in (user.last_name, user.first_name) if part)
+        or user.name
+        or str(user.id)
+    )
 
 
 def is_chat_admin(chat: Chat, user: User) -> bool:
