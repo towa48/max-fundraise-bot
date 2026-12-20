@@ -109,8 +109,9 @@ uv sync
 uv run task run
 ```
 
-Для запуска без MAX в консольном режиме задайте `APP_ENV=development`. Токен MAX
-в этом режиме не требуется:
+Для запуска в консольном режиме задайте `APP_ENV=development`. Токен MAX также
+требуется, потому что в этом режиме продолжают работать шедулер поздравлений и
+автоматические S3-бэкапы:
 
 ```powershell
 $env:APP_ENV = "development"
@@ -176,6 +177,20 @@ uv run task export-db
 `db_YYYYMMDD_HHMMSS.sql`. Зашифрованные значения останутся зашифрованными
 в SQL-экспорте.
 
+Для расшифровки S3-бэкапа задайте тот же `ENCRYPTION_KEY` в `.env` и выполните:
+
+```powershell
+uv run task decrypt-backup -- backups/db_YYYYMMDD_HHMMSS.sql.enc
+```
+
+По умолчанию рядом будет создан файл `db_YYYYMMDD_HHMMSS.sql`. Путь вывода можно
+задать явно:
+
+```powershell
+uv run task decrypt-backup -- backups/db_YYYYMMDD_HHMMSS.sql.enc `
+  --output backups/db_YYYYMMDD_HHMMSS.sql
+```
+
 Для экспорта базы через Docker-образ создайте каталог для резервных копий и
 запустите команду внутри одноразового контейнера:
 
@@ -189,6 +204,27 @@ docker compose -f docker-compose.example.yml run --rm `
 SQL-файл появится в каталоге `backups` на хосте. Для восстановления используйте
 SQL-файл с остановленным контейнером и предварительно сохраните текущий файл
 `data/max_fundraise.sqlite3`.
+
+### S3-бэкапы
+
+Для автоматического резервного копирования в S3-совместимое хранилище задайте
+параметры в `.env`:
+
+```dotenv
+S3_BACKUP_ENABLED=true
+S3_ENDPOINT=https://s3.example.com
+S3_BUCKET=my-backups
+S3_ACCESS_KEY=replace-with-access-key
+S3_SECRET_KEY=replace-with-secret-key
+S3_REGION=ru-1
+```
+
+При включенной задаче SQL-бэкап загружается каждый понедельник в 06:00 по
+московскому времени. Перед загрузкой SQL-файл шифруется AES-256-GCM с текущим
+`ENCRYPTION_KEY` и новым nonce для каждого бэкапа, поэтому в хранилище попадают
+файлы с расширением `.sql.enc`. Файлы сохраняются с префиксом `backups/`, а
+объекты старше двух календарных месяцев удаляются автоматически. При
+`S3_BACKUP_ENABLED=false` задача в шедулер не добавляется.
 
 ## Автоматические поздравления
 

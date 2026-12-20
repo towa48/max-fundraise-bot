@@ -1,3 +1,4 @@
+import asyncio
 from decimal import Decimal, InvalidOperation
 
 from ..config import Settings
@@ -74,7 +75,11 @@ def _format_report(chat: Chat, fundraiser_id: int) -> str:
     )
 
 
-def run(settings: Settings) -> None:
+async def run(settings: Settings) -> None:
+    await asyncio.to_thread(_run, settings)
+
+
+def _run(settings: Settings) -> None:
     user = get_or_create_user(
         CONSOLE_USER_ID,
         f"{CONSOLE_FIRST_NAME} {CONSOLE_LAST_NAME}",

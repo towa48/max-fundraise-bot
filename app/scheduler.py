@@ -8,8 +8,10 @@ from apscheduler.triggers.cron import CronTrigger
 from apscheduler.triggers.date import DateTrigger
 from maxapi import Bot
 
+from .config import Settings
 from .database import Chat
 from .locales import translate_random
+from .s3_backup import run_s3_backup
 
 MOSCOW_TIMEZONE = ZoneInfo("Europe/Moscow")
 
@@ -86,7 +88,11 @@ def schedule_variable_holiday_jobs(
             year += 1
 
 
-def create_scheduler(bot: Bot, now: datetime | None = None) -> AsyncIOScheduler:
+def create_scheduler(
+    bot: Bot,
+    now: datetime | None = None,
+    settings: Settings | None = None,
+) -> AsyncIOScheduler:
     scheduler = AsyncIOScheduler(timezone=MOSCOW_TIMEZONE)
     scheduler.add_job(
         send_new_year_messages,
@@ -119,4 +125,17 @@ def create_scheduler(bot: Bot, now: datetime | None = None) -> AsyncIOScheduler:
         bot,
         now or datetime.now(MOSCOW_TIMEZONE),
     )
+    if settings and settings.s3_backup_enabled:
+        scheduler.add_job(
+            run_s3_backup,
+            CronTrigger(
+                day_of_week="mon",
+                hour=6,
+                minute=0,
+                timezone=MOSCOW_TIMEZONE,
+            ),
+            args=[settings],
+            id="s3-database-backup",
+            replace_existing=True,
+        )
     return scheduler

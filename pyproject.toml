@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "apscheduler>=3.11.0",
+    "boto3>=1.35.0",
     "cryptography>=44.0.0",
     "maxapi>=0.1.5",
     "peewee>=3.17.9",
@@ -36,5 +37,6 @@ format = "ruff format ."
 check = "task lint && task test"
 generate-key = "python -m app.crypto"
 export-db = "python -m app.export_database"
+decrypt-backup = "python -m app.decrypt_backup"
 run = "python -m app"
 

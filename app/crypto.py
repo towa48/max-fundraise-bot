@@ -36,22 +36,34 @@ def _encryption_key() -> bytes:
     return _key
 
 
-def encrypt(value: str) -> str:
+def encrypt_bytes(value: bytes, associated_data: bytes | None = None) -> bytes:
     nonce = secrets.token_bytes(NONCE_SIZE)
-    ciphertext = AESGCM(_encryption_key()).encrypt(nonce, value.encode("utf-8"), None)
+    ciphertext = AESGCM(_encryption_key()).encrypt(nonce, value, associated_data)
     payload = base64.urlsafe_b64encode(nonce + ciphertext).decode("ascii")
-    return f"{VERSION_PREFIX}{payload}"
+    return f"{VERSION_PREFIX}{payload}".encode("ascii")
+
+
+def decrypt_bytes(value: bytes, associated_data: bytes | None = None) -> bytes:
+    try:
+        text = value.decode("ascii")
+    except UnicodeError as error:
+        raise ValueError("Не удалось расшифровать значение.") from error
+    if not text.startswith(VERSION_PREFIX):
+        raise ValueError("Значение не является зашифрованным.")
+    try:
+        payload = base64.urlsafe_b64decode(text.removeprefix(VERSION_PREFIX))
+        nonce, ciphertext = payload[:NONCE_SIZE], payload[NONCE_SIZE:]
+        return AESGCM(_encryption_key()).decrypt(nonce, ciphertext, associated_data)
+    except (InvalidTag, ValueError, UnicodeError) as error:
+        raise ValueError("Не удалось расшифровать значение.") from error
+
+
+def encrypt(value: str) -> str:
+    return encrypt_bytes(value.encode("utf-8")).decode("ascii")
 
 
 def decrypt(value: str) -> str:
-    if not value.startswith(VERSION_PREFIX):
-        raise ValueError("Значение не является зашифрованным.")
-    try:
-        payload = base64.urlsafe_b64decode(value.removeprefix(VERSION_PREFIX))
-        nonce, ciphertext = payload[:NONCE_SIZE], payload[NONCE_SIZE:]
-        return AESGCM(_encryption_key()).decrypt(nonce, ciphertext, None).decode("utf-8")
-    except (InvalidTag, ValueError, UnicodeError) as error:
-        raise ValueError("Не удалось расшифровать значение.") from error
+    return decrypt_bytes(value.encode("ascii")).decode("utf-8")
 
 
 if __name__ == "__main__":
