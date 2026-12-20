@@ -12,7 +12,7 @@ from .common import HandlerContext
 
 
 def register_report_handlers(context: HandlerContext) -> None:
-    @context.dispatcher.message_created(Command("отчет"))
+    @context.dispatcher.message_created(Command(["отчет", "отчёт"]))
     async def report(event: MessageCreated) -> None:
         chat = await context.chat(event)
         user_id, name = context.sender(event)
