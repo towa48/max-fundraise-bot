@@ -73,8 +73,7 @@ def register_report_handlers(context: HandlerContext) -> None:
             f"- {user_display_name(chat, paid_user)} ({paid_at.strftime(date_format)})"
             for paid_user, paid_at in report_data.paid_entries
         )
-        await context.reply(
-            event,
+        await event.message.answer(
             context.text(
                 chat,
                 "report_one",

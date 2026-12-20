@@ -82,8 +82,7 @@ def register_user_handlers(context: HandlerContext) -> None:
                     )
                 ]
             )
-        await context.reply(
-            event,
+        await event.message.answer(
             "\n\n".join(parts) if parts else context.text(chat, "active_empty"),
             attachments=[ButtonsPayload(buttons=buttons).pack()] if buttons else [],
         )
