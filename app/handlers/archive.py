@@ -17,6 +17,7 @@ from ..services import (
     get_or_create_user,
     restore_fundraiser,
 )
+from ..timezones import to_moscow
 from .common import HandlerContext
 
 
@@ -65,7 +66,7 @@ def register_archive_handlers(context: HandlerContext) -> None:
                 "delete_confirm",
                 number=fundraiser.number,
                 title=fundraiser.title,
-                created_at=fundraiser.created_at.strftime("%d.%m.%Y %H:%M"),
+                created_at=to_moscow(fundraiser.created_at).strftime("%d.%m.%Y %H:%M"),
             ),
             attachments=[ButtonsPayload(buttons=buttons).pack()],
         )

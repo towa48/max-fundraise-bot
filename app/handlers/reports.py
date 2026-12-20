@@ -7,6 +7,7 @@ from ..services import (
     get_or_create_user,
     user_display_name,
 )
+from ..timezones import to_moscow
 from .common import HandlerContext
 
 
@@ -70,7 +71,7 @@ def register_report_handlers(context: HandlerContext) -> None:
         people_count = await context.chat_people_count(event)
         date_format = context.text(chat, "date_format")
         users = "\n".join(
-            f"- {user_display_name(chat, paid_user)} ({paid_at.strftime(date_format)})"
+            f"- {user_display_name(chat, paid_user)} ({to_moscow(paid_at).strftime(date_format)})"
             for paid_user, paid_at in report_data.paid_entries
         )
         await event.message.answer(

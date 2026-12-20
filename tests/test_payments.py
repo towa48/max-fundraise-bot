@@ -14,6 +14,7 @@ from app.services import (
     set_payment,
     user_payments,
 )
+from app.timezones import to_moscow
 
 
 def test_payment_is_toggled_and_report_counts_amount():
@@ -125,4 +126,4 @@ def test_fundraiser_report_contains_payment_dates():
         (other_payer, first_paid_at),
         (payer, second_paid_at),
     ]
-    assert first_paid_at.strftime(translate(chat, "date_format")) == "18.12.2026 07:30"
+    assert to_moscow(first_paid_at).strftime(translate(chat, "date_format")) == "18.12.2026 10:30"

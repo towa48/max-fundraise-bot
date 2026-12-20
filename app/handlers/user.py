@@ -11,6 +11,7 @@ from ..services import (
     user_payments,
 )
 from ..services import mark_payment as mark_payment_service
+from ..timezones import to_moscow
 from .common import HandlerContext
 
 
@@ -153,7 +154,7 @@ def register_user_handlers(context: HandlerContext) -> None:
                 name=user_display_name(chat, user),
                 number=fundraiser.number,
                 title=fundraiser.title,
-                date=paid_at.strftime(context.text(chat, "date_format")),
+                date=to_moscow(paid_at).strftime(context.text(chat, "date_format")),
             )
             await event.answer(notification=notification)
             await event.bot.send_message(
@@ -242,6 +243,6 @@ def register_user_handlers(context: HandlerContext) -> None:
                 name=user_display_name(chat, user),
                 number=fundraiser.number,
                 title=fundraiser.title,
-                date=paid_at.strftime(context.text(chat, "date_format")),
+                date=to_moscow(paid_at).strftime(context.text(chat, "date_format")),
             ),
         )

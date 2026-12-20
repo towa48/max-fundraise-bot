@@ -19,6 +19,7 @@ from ..services import (
     user_payments,
 )
 from ..services import restore_fundraiser as restore_fundraiser_service
+from ..timezones import to_moscow
 
 CONSOLE_USER_ID = 123456789012
 CONSOLE_FIRST_NAME = "Иван"
@@ -59,7 +60,8 @@ def _format_report(chat: Chat, fundraiser_id: int) -> str:
     report = fundraiser_report(chat, fundraiser_id)
     people_count = User.select().count()
     users = "\n".join(
-        f"- {user_display_name(chat, user)} ({paid_at.strftime(translate(chat, 'date_format'))})"
+        f"- {user_display_name(chat, user)} ("
+        f"{to_moscow(paid_at).strftime(translate(chat, 'date_format'))})"
         for user, paid_at in report.paid_entries
     )
     return translate(
@@ -170,7 +172,7 @@ def _run(settings: Settings) -> None:
                         name=user_display_name(chat, user),
                         number=fundraiser.number,
                         title=fundraiser.title,
-                        date=paid_at.strftime(translate(chat, "date_format")),
+                        date=to_moscow(paid_at).strftime(translate(chat, "date_format")),
                     )
                 )
             elif command == "/создать":

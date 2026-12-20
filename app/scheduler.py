@@ -1,7 +1,6 @@
 """Scheduled messages for chats."""
 
 from datetime import date, datetime, time, timedelta
-from zoneinfo import ZoneInfo
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.cron import CronTrigger
@@ -12,8 +11,7 @@ from .config import Settings
 from .database import Chat
 from .locales import translate_random
 from .s3_backup import run_s3_backup
-
-MOSCOW_TIMEZONE = ZoneInfo("Europe/Moscow")
+from .timezones import MOSCOW_TIMEZONE
 
 
 async def send_greeting_messages(bot: Bot, greeting: str) -> None:
