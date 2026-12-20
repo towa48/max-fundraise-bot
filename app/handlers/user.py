@@ -35,6 +35,7 @@ def register_user_handlers(context: HandlerContext) -> None:
                     text=context.text(
                         chat,
                         "payment_unmark_button" if paid else "payment_mark_button",
+                        number=fund.number,
                     ),
                     payload=f"payment:{fund.number}",
                 )

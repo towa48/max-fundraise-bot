@@ -281,5 +281,5 @@ def user_payments(user: User, chat: Chat) -> list[tuple[Fundraiser, bool]]:
         )
         for fundraiser in Fundraiser.select()
         .where(Fundraiser.chat == chat, Fundraiser.is_active)
-        .order_by(Fundraiser.created_at.desc())
+        .order_by(Fundraiser.number)
     ]

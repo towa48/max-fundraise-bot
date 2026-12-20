@@ -148,6 +148,17 @@ def test_user_payments_excludes_closed_fundraisers():
     assert [fundraiser.number for fundraiser, _ in payments] == [active.number]
 
 
+def test_user_payments_are_ordered_by_fundraiser_number():
+    user = User.create(id=1, first_name="Анна")
+    chat = get_or_create_chat(100, "Чат")
+    first = create_fundraiser(chat, user, "Первый", 100)
+    second = create_fundraiser(chat, user, "Второй", 100)
+
+    payments = user_payments(user, chat)
+
+    assert [fundraiser.number for fundraiser, _ in payments] == [first.number, second.number]
+
+
 def test_new_year_scheduler_configuration():
     scheduler = create_scheduler(object())
     new_year_job = scheduler.get_job("new-year-greeting")
