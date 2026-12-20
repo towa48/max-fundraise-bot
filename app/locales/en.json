@@ -69,6 +69,7 @@
   "paid": "✅",
   "unpaid": "❌",
   "fundraisers_empty": "There are no fundraisers.",
+  "my_payments_sent": "Your payment list was sent to you in a private message.",
   "start_command": "/старт — become the chat administrator if none is assigned\n",
   "help_users": "{start}/сборы — active fundraisers\n/мои — my payments in the group\n/оплатил ID — toggle payment\n/имя Name — set user name for reports\n/имя — show the current user name for reports\n/помощь — this help",
   "help_users_with_header": "For all users:\n{start}/сборы — active fundraisers\n/мои — my payments in the group\n/оплатил ID — toggle payment\n/имя Name — set user name for reports\n/имя — show the current user name for reports\n/помощь — this help",

@@ -37,7 +37,7 @@ def register_user_handlers(context: HandlerContext) -> None:
                         "payment_unmark_button" if paid else "payment_mark_button",
                         number=fund.number,
                     ),
-                    payload=f"payment:{fund.number}",
+                    payload=f"payment:{chat.messenger_id}:{fund.number}",
                 )
             ]
             for fund, paid in items
@@ -79,7 +79,12 @@ def register_user_handlers(context: HandlerContext) -> None:
         user_id, name = context.sender(event)
         user = get_or_create_user(user_id, name)
         text, attachments = payment_view(chat, user)
-        await event.message.answer(text, attachments=attachments)
+        await event.bot.send_message(
+            user_id=user_id,
+            text=text,
+            attachments=attachments,
+        )
+        await context.reply(event, context.text(chat, "my_payments_sent"))
 
     @dispatcher.message_callback()
     async def toggle_payment_callback(event: MessageCallback) -> None:
@@ -88,11 +93,14 @@ def register_user_handlers(context: HandlerContext) -> None:
         payload = event.callback.payload or ""
         if not payload.startswith("payment:"):
             return
+        payload_parts = payload.split(":")
+        if len(payload_parts) != 3:
+            return
         try:
-            fundraiser_number = int(payload.removeprefix("payment:"))
+            chat_id = int(payload_parts[1])
+            fundraiser_number = int(payload_parts[2])
         except ValueError:
             return
-        chat_id = event.message.recipient.chat_id
         chat_info = await event.bot.get_chat_by_id(chat_id)
         chat = get_or_create_chat(chat_id, chat_info.title or str(chat_id))
         user_id = event.callback.user.user_id
@@ -117,7 +125,10 @@ def register_user_handlers(context: HandlerContext) -> None:
             )
             return
         text, attachments = payment_view(chat, user)
-        await event.answer(new_text=text, attachments=attachments)
+        await event.answer(
+            new_text=text,
+            attachments=attachments,
+        )
 
     @dispatcher.message_created(Command("помощь"))
     async def help_command(event: MessageCreated) -> None:
