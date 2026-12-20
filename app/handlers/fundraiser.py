@@ -1,6 +1,6 @@
 from decimal import Decimal, InvalidOperation
 
-from maxapi.types import Command, MessageCreated
+from maxapi.types import ButtonsPayload, CallbackButton, Command, MessageCreated
 
 from ..services import create_fundraiser, get_or_create_user
 from .common import HandlerContext
@@ -36,4 +36,23 @@ def register_fundraiser_handlers(context: HandlerContext) -> None:
                 amount=context.rubles(fundraiser.amount),
                 description=description,
             ),
+            attachments=[
+                ButtonsPayload(
+                    buttons=[
+                        [
+                            CallbackButton(
+                                text=context.text(
+                                    chat,
+                                    "payment_mark_button",
+                                    number=fundraiser.number,
+                                ),
+                                payload=(
+                                    f"fundraiser_payment:{chat.messenger_id}:"
+                                    f"{fundraiser.number}"
+                                ),
+                            )
+                        ]
+                    ]
+                ).pack()
+            ],
         )
