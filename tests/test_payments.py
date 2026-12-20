@@ -10,6 +10,7 @@ from app.services import (
     delete_fundraiser,
     fundraiser_report,
     get_or_create_chat,
+    mark_payment,
     set_payment,
     user_payments,
 )
@@ -23,6 +24,24 @@ def test_payment_is_toggled_and_report_counts_amount():
     assert set_payment(user, fund) is True
     assert set_payment(user, fund) is False
     assert Payment.select().count() == 0
+
+
+def test_mark_payment_keeps_existing_payment_and_date():
+    user = User.create(id=1, first_name="Анна")
+    chat = get_or_create_chat(100, "Чат")
+    fund = create_fundraiser(chat, user, "Подарок", 150_000)
+
+    created, paid_at = mark_payment(user, fund)
+    original_paid_at = datetime(2026, 12, 18, 7, 30, tzinfo=UTC)
+    Payment.update(paid_at=original_paid_at).where(Payment.user == user).execute()
+
+    repeated, repeated_paid_at = mark_payment(user, fund)
+
+    assert created is True
+    assert repeated is False
+    assert paid_at != repeated_paid_at
+    assert repeated_paid_at == original_paid_at
+    assert Payment.select().count() == 1
 
 
 def test_closed_fundraiser_cannot_receive_payment():

@@ -10,6 +10,7 @@ from ..services import (
     user_display_name,
     user_payments,
 )
+from ..services import mark_payment as mark_payment_service
 from .common import HandlerContext
 
 
@@ -52,6 +53,7 @@ def register_user_handlers(context: HandlerContext) -> None:
         chat = await context.chat(event)
         people_count = await context.chat_people_count(event)
         parts = []
+        buttons = []
         for item in active_fundraisers(chat):
             fund = item.fundraiser
             description = f"\n{fund.description}" if fund.description else ""
@@ -68,9 +70,22 @@ def register_user_handlers(context: HandlerContext) -> None:
                     description=description,
                 )
             )
+            buttons.append(
+                [
+                    CallbackButton(
+                        text=context.text(
+                            chat,
+                            "payment_mark_button",
+                            number=fund.number,
+                        ),
+                        payload=f"fundraiser_payment:{chat.messenger_id}:{fund.number}",
+                    )
+                ]
+            )
         await context.reply(
             event,
             "\n\n".join(parts) if parts else context.text(chat, "active_empty"),
+            attachments=[ButtonsPayload(buttons=buttons).pack()] if buttons else [],
         )
 
     @dispatcher.message_created(Command("мои"))
@@ -91,7 +106,7 @@ def register_user_handlers(context: HandlerContext) -> None:
         if event.message is None:
             return
         payload = event.callback.payload or ""
-        if not payload.startswith("payment:"):
+        if not payload.startswith(("payment:", "fundraiser_payment:")):
             return
         payload_parts = payload.split(":")
         if len(payload_parts) != 3:
@@ -114,7 +129,10 @@ def register_user_handlers(context: HandlerContext) -> None:
                 Fundraiser.number == fundraiser_number,
                 Fundraiser.is_active,
             )
-            set_payment(user, fundraiser)
+            if payload.startswith("fundraiser_payment:"):
+                paid, paid_at = mark_payment_service(user, fundraiser)
+            else:
+                paid = set_payment(user, fundraiser)
         except (Fundraiser.DoesNotExist, ValueError) as error:
             await event.answer(
                 notification=context.error_text(
@@ -124,11 +142,28 @@ def register_user_handlers(context: HandlerContext) -> None:
                 )
             )
             return
+        if payload.startswith("fundraiser_payment:"):
+            message_key = (
+                "payment_marked_for_user"
+                if paid
+                else "payment_already_marked_for_user"
+            )
+            notification = context.text(
+                chat,
+                message_key,
+                name=user_display_name(chat, user),
+                number=fundraiser.number,
+                title=fundraiser.title,
+                date=paid_at.strftime(context.text(chat, "date_format")),
+            )
+            await event.answer(notification=notification)
+            await event.bot.send_message(
+                chat_id=chat.messenger_id,
+                text=notification,
+            )
+            return
         text, attachments = payment_view(chat, user)
-        await event.answer(
-            new_text=text,
-            attachments=attachments,
-        )
+        await event.answer(new_text=text, attachments=attachments)
 
     @dispatcher.message_created(Command("помощь"))
     async def help_command(event: MessageCreated) -> None:
@@ -185,7 +220,7 @@ def register_user_handlers(context: HandlerContext) -> None:
         try:
             fundraiser_id = int(event.message.body.text.split(maxsplit=1)[1])
             fundraiser = Fundraiser.get(Fundraiser.chat == chat, Fundraiser.number == fundraiser_id)
-            paid = set_payment(user, fundraiser)
+            paid, paid_at = mark_payment_service(user, fundraiser)
         except (IndexError, ValueError, Fundraiser.DoesNotExist) as error:
             await context.reply(
                 event,
@@ -202,7 +237,12 @@ def register_user_handlers(context: HandlerContext) -> None:
             return
         await context.reply(
             event,
-            context.text(chat, "payment_marked", title=fundraiser.title)
-            if paid
-            else context.text(chat, "payment_unmarked"),
+            context.text(
+                chat,
+                "payment_marked_for_user" if paid else "payment_already_marked_for_user",
+                name=user_display_name(chat, user),
+                number=fundraiser.number,
+                title=fundraiser.title,
+                date=paid_at.strftime(context.text(chat, "date_format")),
+            ),
         )

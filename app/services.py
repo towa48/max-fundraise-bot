@@ -185,6 +185,17 @@ def set_payment(user: User, fundraiser: Fundraiser) -> bool:
     return created
 
 
+def mark_payment(user: User, fundraiser: Fundraiser) -> tuple[bool, datetime]:
+    fundraiser = Fundraiser.get_by_id(fundraiser.id)
+    if not fundraiser.is_active:
+        raise ValueError("closed")
+    payment, created = Payment.get_or_create(
+        user=user,
+        fundraiser=fundraiser,
+    )
+    return created, payment.paid_at
+
+
 def close_fundraiser(chat: Chat, number: int) -> Fundraiser:
     fundraiser = get_fundraiser(chat, number)
     if not fundraiser.is_active:
@@ -214,7 +225,11 @@ def delete_fundraiser(chat: Chat, number: int) -> Fundraiser:
 
 def active_fundraisers(chat: Chat) -> list[FundraiserStats]:
     result = []
-    for fundraiser in Fundraiser.select().where(Fundraiser.chat == chat, Fundraiser.is_active):
+    for fundraiser in (
+        Fundraiser.select()
+        .where(Fundraiser.chat == chat, Fundraiser.is_active)
+        .order_by(Fundraiser.number)
+    ):
         payments = Payment.select().where(Payment.fundraiser == fundraiser)
         result.append(
             FundraiserStats(

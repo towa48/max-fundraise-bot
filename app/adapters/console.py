@@ -13,7 +13,7 @@ from ..services import (
     fundraiser_report,
     get_or_create_chat,
     get_or_create_user,
-    set_payment,
+    mark_payment,
     set_user_name,
     user_display_name,
     user_payments,
@@ -160,11 +160,18 @@ def _run(settings: Settings) -> None:
                     Fundraiser.chat == chat,
                     Fundraiser.number == int(argument),
                 )
-                paid = set_payment(user, fundraiser)
+                paid, paid_at = mark_payment(user, fundraiser)
                 print(
-                    translate(chat, "payment_marked", title=fundraiser.title)
-                    if paid
-                    else translate(chat, "payment_unmarked")
+                    translate(
+                        chat,
+                        "payment_marked_for_user"
+                        if paid
+                        else "payment_already_marked_for_user",
+                        name=user_display_name(chat, user),
+                        number=fundraiser.number,
+                        title=fundraiser.title,
+                        date=paid_at.strftime(translate(chat, "date_format")),
+                    )
                 )
             elif command == "/создать":
                 title, amount, *description = [part.strip() for part in argument.split("|")]

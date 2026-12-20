@@ -1,5 +1,6 @@
-from app.database import User
+from app.database import Fundraiser, User
 from app.services import (
+    active_fundraisers,
     close_fundraiser,
     create_fundraiser,
     fundraiser_report,
@@ -7,6 +8,20 @@ from app.services import (
     restore_fundraiser,
     set_payment,
 )
+
+
+def test_active_fundraisers_are_ordered_by_number():
+    user = User.create(id=1, first_name="Анна")
+    chat = get_or_create_chat(100, "Чат")
+    first = create_fundraiser(chat, user, "Первый", 100)
+    second = create_fundraiser(chat, user, "Второй", 100)
+    Fundraiser.update(number=3).where(Fundraiser.id == first.id).execute()
+    Fundraiser.update(number=1).where(Fundraiser.id == second.id).execute()
+
+    assert [item.fundraiser.number for item in active_fundraisers(chat)] == [
+        1,
+        3,
+    ]
 
 
 def test_restore_fundraiser_keeps_existing_payments():

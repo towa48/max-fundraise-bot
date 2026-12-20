@@ -1,4 +1,4 @@
-from maxapi.types import Command, MessageCreated
+from maxapi.types import ButtonsPayload, CallbackButton, Command, MessageCreated
 
 from ..database import Fundraiser
 from ..services import (
@@ -86,4 +86,23 @@ def register_report_handlers(context: HandlerContext) -> None:
                 total=context.rubles(report_data.total_kopecks),
                 users=users or context.text(chat, "participants_empty"),
             ),
+            attachments=[
+                ButtonsPayload(
+                    buttons=[
+                        [
+                            CallbackButton(
+                                text=context.text(
+                                    chat,
+                                    "payment_mark_button",
+                                    number=fund.number,
+                                ),
+                                payload=(
+                                    f"fundraiser_payment:{chat.messenger_id}:"
+                                    f"{fund.number}"
+                                ),
+                            )
+                        ]
+                    ]
+                ).pack()
+            ],
         )
