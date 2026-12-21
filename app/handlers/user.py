@@ -52,6 +52,9 @@ def register_user_handlers(context: HandlerContext) -> None:
     @dispatcher.message_created(Command("сборы"))
     async def list_active(event: MessageCreated) -> None:
         chat = await context.chat(event)
+        if context.is_dialog(event):
+            await context.reply(event, context.error_text(chat, "dialog_unsupported"))
+            return
         people_count = await context.chat_people_count(event)
         parts = []
         buttons = []

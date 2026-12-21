@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 
 from maxapi import Dispatcher
+from maxapi.enums.chat_type import ChatType
 from maxapi.filters.middleware import BaseMiddleware, HandlerCallable
 from maxapi.types import MessageCreated
 from maxapi.types.updates import UpdateUnion
@@ -89,6 +90,10 @@ class HandlerContext:
     @staticmethod
     def error(chat: Chat, error: BaseException) -> str:
         return error_text(chat, error)
+
+    @staticmethod
+    def is_dialog(event: MessageCreated) -> bool:
+        return event.message.recipient.chat_type == ChatType.DIALOG
 
     @staticmethod
     async def chat_people_count(event: MessageCreated) -> int:

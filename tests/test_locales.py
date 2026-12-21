@@ -18,6 +18,10 @@ def test_chat_language_defaults_to_russian_and_is_independent():
         == "This command is available only to an administrator."
     )
     assert translate(english_chat, "active_empty") == ("There are no active fundraisers.")
+    assert (
+        translate(russian_chat, "dialog_unsupported", group="errors")
+        == "Эта команда доступна только в групповых чатах."
+    )
 
 
 @pytest.mark.parametrize(
